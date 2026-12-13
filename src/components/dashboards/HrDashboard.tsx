@@ -29,7 +29,7 @@ import type {
   InvestigationNote,
   InvestigationReport,
 } from '../../types.ts';
-import { EmptyState, KpiCard, Modal, StatusLabel } from '../ui/Primitives.tsx';
+import { EmptyState, KpiCard, StatusLabel } from '../ui/Primitives.tsx';
 import { MeetingsPanel } from '../shared/MeetingsPanel.tsx';
 import { MessagingPortal } from '../shared/MessagingPortal.tsx';
 import { WorkspaceShell, type NavTab } from '../shared/WorkspaceShell.tsx';
@@ -212,8 +212,27 @@ export function HrDashboard({
   });
 
   return (
-    <WorkspaceShell user={user} tabs={tabs} activeTab={activeTab} onSelectTab={setActiveTab} onLogout={onLogout} onNotify={onNotify}>
-      {activeTab === 'overview' && analytics && (
+    <WorkspaceShell
+      user={user}
+      tabs={tabs}
+      activeTab={activeTab}
+      onSelectTab={(tabId) => {
+        setSelectedCase(null);
+        setActiveTab(tabId);
+      }}
+      subViewKey={selectedCase ? `case:${selectedCase.complaint.id}` : null}
+      subViewLabel={selectedCase ? `Case ${selectedCase.complaint.referenceId}` : null}
+      onExitSubView={() => setSelectedCase(null)}
+      onRestoreSubView={(key) => {
+        if (key.startsWith('case:')) {
+          const id = Number(key.slice(5));
+          if (!Number.isNaN(id)) openCase(id);
+        }
+      }}
+      onLogout={onLogout}
+      onNotify={onNotify}
+    >
+      {!selectedCase && activeTab === 'overview' && analytics && (
         <div className="space-y-6">
           <div>
             <h1 className="text-2xl font-bold text-[#334B67]">HR Grievance &amp; Compliance Overview</h1>
@@ -284,12 +303,46 @@ export function HrDashboard({
                 </ResponsiveContainer>
               </div>
             </div>
+            {/* Recent Authorised Complaints Quick Access */}
+            <div className="lg:col-span-12 bg-white border border-[#E2E8E5] rounded-xl p-6 space-y-4">
+              <div className="flex items-center justify-between gap-3">
+                <h2 className="text-base font-semibold text-[#334B67]">Recent Authorised Complaints</h2>
+                <button onClick={() => setActiveTab('complaints')} className="text-xs font-medium text-[#334B67] hover:underline">
+                  View Full Queue
+                </button>
+              </div>
+              {complaints.length === 0 ? (
+                <p className="text-sm text-[#52606D]">No authorised complaints recorded yet.</p>
+              ) : (
+                <div className="divide-y divide-[#E2E8E5]">
+                  {complaints.slice(0, 5).map((c) => (
+                    <div key={c.id} className="py-3 flex flex-wrap items-center justify-between gap-3">
+                      <div className="min-w-0">
+                        <div className="text-xs font-mono-num text-[#78A99B]">
+                          {c.referenceId} · {c.category} · {c.department}
+                        </div>
+                        <div className="text-sm font-medium text-[#343B43] truncate">{c.title}</div>
+                      </div>
+                      <div className="flex items-center gap-3 shrink-0">
+                        <StatusLabel status={c.status} />
+                        <button
+                          onClick={() => openCase(c.id)}
+                          className="px-3 py-1.5 bg-[#334B67] text-white text-xs font-medium rounded-lg hover:bg-[#293D54] whitespace-nowrap"
+                        >
+                          View Details
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
         </div>
       )}
 
       {/* COMPLAINT MANAGEMENT */}
-      {activeTab === 'complaints' && (
+      {!selectedCase && activeTab === 'complaints' && (
         <div className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
@@ -389,14 +442,14 @@ export function HrDashboard({
         </div>
       )}
 
-      {activeTab === 'messages' && <MessagingPortal user={user} onNotify={onNotify} />}
+      {!selectedCase && activeTab === 'messages' && <MessagingPortal user={user} onNotify={onNotify} />}
 
-      {activeTab === 'meetings' && (
+      {!selectedCase && activeTab === 'meetings' && (
         <MeetingsPanel user={user} employeesForStaff={analytics?.employees || []} onNotify={onNotify} />
       )}
 
       {/* AGGREGATED & ANONYMISED WELLBEING ANALYTICS */}
-      {activeTab === 'wellbeing' && wellbeingOrg && (
+      {!selectedCase && activeTab === 'wellbeing' && wellbeingOrg && (
         <div className="space-y-6">
           <div>
             <h1 className="text-xl font-bold text-[#334B67]">Anonymised Organisational Well-Being Trends</h1>
@@ -439,20 +492,20 @@ export function HrDashboard({
         </div>
       )}
 
-      {/* CASE MANAGEMENT MODAL */}
-      <Modal
-        open={Boolean(selectedCase)}
-        title={selectedCase ? `Manage Case ${selectedCase.complaint.referenceId}` : 'Case Review'}
-        onClose={() => setSelectedCase(null)}
-        maxWidth="max-w-3xl"
-      >
-        {selectedCase && (
+      {/* CASE MANAGEMENT DETAIL SUBPAGE */}
+      {selectedCase && (
+        <div className="bg-white border border-[#E2E8E5] rounded-xl p-6 space-y-6">
+          <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#E2E8E5]">
+            <div>
+              <div className="text-xs font-mono-num font-semibold text-[#78A99B]">
+                COMPLAINT DETAILS · {selectedCase.complaint.referenceId}
+              </div>
+              <h1 className="text-xl font-bold text-[#334B67] mt-0.5">{selectedCase.complaint.title}</h1>
+            </div>
+            <StatusLabel status={selectedCase.complaint.status} />
+          </div>
           <div className="space-y-6">
             <div className="space-y-2">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <h4 className="text-base font-bold text-[#334B67]">{selectedCase.complaint.title}</h4>
-                <StatusLabel status={selectedCase.complaint.status} />
-              </div>
               <div className="text-xs text-[#52606D]">
                 Reporter: <strong>{selectedCase.complaint.reporterDisplay}</strong>
                 {selectedCase.complaint.reporterEmail ? ` (${selectedCase.complaint.reporterEmail})` : ''} · Category: {selectedCase.complaint.category} · Dept: {selectedCase.complaint.department}
@@ -603,8 +656,8 @@ export function HrDashboard({
               </form>
             )}
           </div>
-        )}
-      </Modal>
+        </div>
+      )}
     </WorkspaceShell>
   );
 }

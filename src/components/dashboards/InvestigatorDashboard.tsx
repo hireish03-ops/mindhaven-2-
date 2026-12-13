@@ -9,7 +9,7 @@ import type {
   InvestigationNote,
   InvestigationReport,
 } from '../../types.ts';
-import { EmptyState, KpiCard, Modal, StatusLabel } from '../ui/Primitives.tsx';
+import { EmptyState, KpiCard, StatusLabel } from '../ui/Primitives.tsx';
 import { WorkspaceShell, type NavTab } from '../shared/WorkspaceShell.tsx';
 
 export function InvestigatorDashboard({
@@ -124,8 +124,27 @@ export function InvestigatorDashboard({
   const upcomingDeadlines = cases.filter((c) => c.assignmentDeadline && !['Resolved', 'Closed'].includes(c.status));
 
   return (
-    <WorkspaceShell user={user} tabs={tabs} activeTab={activeTab} onSelectTab={setActiveTab} onLogout={onLogout} onNotify={onNotify}>
-      {activeTab === 'overview' && (
+    <WorkspaceShell
+      user={user}
+      tabs={tabs}
+      activeTab={activeTab}
+      onSelectTab={(tabId) => {
+        setSelectedCase(null);
+        setActiveTab(tabId);
+      }}
+      subViewKey={selectedCase ? `case:${selectedCase.complaint.id}` : null}
+      subViewLabel={selectedCase ? `Investigation ${selectedCase.complaint.referenceId}` : null}
+      onExitSubView={() => setSelectedCase(null)}
+      onRestoreSubView={(key) => {
+        if (key.startsWith('case:')) {
+          const id = Number(key.slice(5));
+          if (!Number.isNaN(id)) openCase(id);
+        }
+      }}
+      onLogout={onLogout}
+      onNotify={onNotify}
+    >
+      {!selectedCase && activeTab === 'overview' && (
         <div className="space-y-6">
           <div>
             <h1 className="text-2xl font-bold text-[#334B67]">Investigator Workspace</h1>
@@ -175,7 +194,7 @@ export function InvestigatorDashboard({
         </div>
       )}
 
-      {activeTab === 'investigations' && (
+      {!selectedCase && activeTab === 'investigations' && (
         <div className="space-y-4">
           <div>
             <h1 className="text-xl font-bold text-[#334B67]">Assigned Investigation Queue</h1>
@@ -226,20 +245,20 @@ export function InvestigatorDashboard({
         </div>
       )}
 
-      {/* CASE INVESTIGATION MODAL */}
-      <Modal
-        open={Boolean(selectedCase)}
-        title={selectedCase ? `Investigation File: ${selectedCase.complaint.referenceId}` : 'Case File'}
-        onClose={() => setSelectedCase(null)}
-        maxWidth="max-w-3xl"
-      >
-        {selectedCase && (
+      {/* CASE INVESTIGATION DETAIL SUBPAGE */}
+      {selectedCase && (
+        <div className="bg-white border border-[#E2E8E5] rounded-xl p-6 space-y-6">
+          <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#E2E8E5]">
+            <div>
+              <div className="text-xs font-mono-num font-semibold text-[#78A99B]">
+                INVESTIGATION FILE · {selectedCase.complaint.referenceId}
+              </div>
+              <h1 className="text-xl font-bold text-[#334B67] mt-0.5">{selectedCase.complaint.title}</h1>
+            </div>
+            <StatusLabel status={selectedCase.complaint.status} />
+          </div>
           <div className="space-y-6">
             <div className="space-y-2">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <h4 className="text-base font-bold text-[#334B67]">{selectedCase.complaint.title}</h4>
-                <StatusLabel status={selectedCase.complaint.status} />
-              </div>
               <div className="text-xs text-[#52606D]">
                 {selectedCase.complaint.category} · {selectedCase.complaint.department} · Identity: <strong>{selectedCase.complaint.reporterDisplay}</strong>
               </div>
@@ -366,8 +385,8 @@ export function InvestigatorDashboard({
               </button>
             </form>
           </div>
-        )}
-      </Modal>
+        </div>
+      )}
     </WorkspaceShell>
   );
 }

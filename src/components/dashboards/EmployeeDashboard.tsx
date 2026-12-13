@@ -23,7 +23,7 @@ import type {
   CounsellingSessionItem,
   MeetingRequestItem,
 } from '../../types.ts';
-import { EmptyState, KpiCard, Modal, StatusLabel } from '../ui/Primitives.tsx';
+import { EmptyState, KpiCard, StatusLabel } from '../ui/Primitives.tsx';
 import { MeetingsPanel } from '../shared/MeetingsPanel.tsx';
 import { MessagingPortal } from '../shared/MessagingPortal.tsx';
 import { WellbeingModule } from '../shared/WellbeingModule.tsx';
@@ -85,12 +85,17 @@ export function EmployeeDashboard({
   const [files, setFiles] = useState<FileList | null>(null);
   const [submittingComplaint, setSubmittingComplaint] = useState(false);
 
-  // Complaint Detail Modal
+  // Complaint Detail Subview
   const [detailData, setDetailData] = useState<{
     complaint: ComplaintItem;
     updates: ComplaintUpdate[];
     attachments: ComplaintAttachment[];
   } | null>(null);
+  const [wellbeingSubView, setWellbeingSubView] = useState<{ key: string | null; label: string | null }>({
+    key: null,
+    label: null,
+  });
+  const [wellbeingResetSignal, setWellbeingResetSignal] = useState(0);
 
   // Counselling request form
   const [cReqForm, setCReqForm] = useState({
@@ -220,8 +225,33 @@ export function EmployeeDashboard({
   const filteredComplaints = complaints.filter((c) => (!statusFilter ? true : c.status === statusFilter));
 
   return (
-    <WorkspaceShell user={user} tabs={tabs} activeTab={activeTab} onSelectTab={setActiveTab} onLogout={onLogout} onNotify={onNotify}>
-      {activeTab === 'overview' && (
+    <WorkspaceShell
+      user={user}
+      tabs={tabs}
+      activeTab={activeTab}
+      onSelectTab={(tabId) => {
+        setDetailData(null);
+        setWellbeingSubView({ key: null, label: null });
+        setActiveTab(tabId);
+      }}
+      subViewKey={detailData ? `case:${detailData.complaint.id}` : activeTab === 'wellbeing' ? wellbeingSubView.key : null}
+      subViewLabel={
+        detailData ? `Case ${detailData.complaint.referenceId}` : activeTab === 'wellbeing' ? wellbeingSubView.label : null
+      }
+      onExitSubView={() => {
+        setDetailData(null);
+        setWellbeingResetSignal((n) => n + 1);
+      }}
+      onRestoreSubView={(key) => {
+        if (key.startsWith('case:')) {
+          const id = Number(key.slice(5));
+          if (!Number.isNaN(id)) openComplaintDetail(id);
+        }
+      }}
+      onLogout={onLogout}
+      onNotify={onNotify}
+    >
+      {!detailData && activeTab === 'overview' && (
         <div className="space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
@@ -322,7 +352,7 @@ export function EmployeeDashboard({
       )}
 
       {/* RAISE A COMPLAINT */}
-      {activeTab === 'raise' && (
+      {!detailData && activeTab === 'raise' && (
         <div className="max-w-3xl space-y-6">
           <div>
             <h1 className="text-2xl font-bold text-[#334B67]">Raise a Workplace Grievance</h1>
@@ -494,7 +524,7 @@ export function EmployeeDashboard({
       )}
 
       {/* COMPLAINT HISTORY */}
-      {activeTab === 'history' && (
+      {!detailData && activeTab === 'history' && (
         <div className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
@@ -575,14 +605,21 @@ export function EmployeeDashboard({
         </div>
       )}
 
-      {activeTab === 'messages' && <MessagingPortal user={user} onNotify={onNotify} />}
+      {!detailData && activeTab === 'messages' && <MessagingPortal user={user} onNotify={onNotify} />}
 
-      {activeTab === 'meetings' && <MeetingsPanel user={user} onNotify={onNotify} />}
+      {!detailData && activeTab === 'meetings' && <MeetingsPanel user={user} onNotify={onNotify} />}
 
-      {activeTab === 'wellbeing' && <WellbeingModule onNotify={onNotify} onCounsellingRequested={loadData} />}
+      {!detailData && activeTab === 'wellbeing' && (
+        <WellbeingModule
+          onNotify={onNotify}
+          onCounsellingRequested={loadData}
+          resetSignal={wellbeingResetSignal}
+          onSubViewChange={(key, label) => setWellbeingSubView({ key, label })}
+        />
+      )}
 
       {/* COUNSELLING SUPPORT */}
-      {activeTab === 'counselling' && (
+      {!detailData && activeTab === 'counselling' && (
         <div className="grid lg:grid-cols-12 gap-6">
           <div className="lg:col-span-5 bg-white border border-[#E2E8E5] rounded-xl p-6 space-y-4">
             <h2 className="text-lg font-bold text-[#334B67]">Request Confidential Counselling</h2>
@@ -687,7 +724,7 @@ export function EmployeeDashboard({
       )}
 
       {/* EMPLOYEE RIGHTS & POLICIES */}
-      {activeTab === 'rights' && (
+      {!detailData && activeTab === 'rights' && (
         <div className="space-y-5">
           <div>
             <h1 className="text-xl font-bold text-[#334B67]">Employee Rights &amp; Organisational Policies</h1>
@@ -749,19 +786,20 @@ export function EmployeeDashboard({
         </div>
       )}
 
-      {/* COMPLAINT TIMELINE & DETAIL MODAL */}
-      <Modal
-        open={Boolean(detailData)}
-        title={detailData ? `Case ${detailData.complaint.referenceId}` : 'Complaint Timeline'}
-        onClose={() => setDetailData(null)}
-      >
-        {detailData && (
+      {/* COMPLAINT TIMELINE & DETAIL SUBPAGE */}
+      {detailData && (
+        <div className="bg-white border border-[#E2E8E5] rounded-xl p-6 space-y-6">
+          <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#E2E8E5]">
+            <div>
+              <div className="text-xs font-mono-num font-semibold text-[#78A99B]">
+                COMPLAINT DETAILS · {detailData.complaint.referenceId}
+              </div>
+              <h1 className="text-xl font-bold text-[#334B67] mt-0.5">{detailData.complaint.title}</h1>
+            </div>
+            <StatusLabel status={detailData.complaint.status} />
+          </div>
           <div className="space-y-6">
             <div className="space-y-2">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <h4 className="text-base font-bold text-[#334B67]">{detailData.complaint.title}</h4>
-                <StatusLabel status={detailData.complaint.status} />
-              </div>
               <div className="text-xs text-[#52606D]">
                 {detailData.complaint.category} · {detailData.complaint.department} · Incident: {detailData.complaint.incidentDate} · Privacy: <strong className="capitalize">{detailData.complaint.privacyMode}</strong>
               </div>
@@ -835,8 +873,8 @@ export function EmployeeDashboard({
               </div>
             )}
           </div>
-        )}
-      </Modal>
+        </div>
+      )}
     </WorkspaceShell>
   );
 }

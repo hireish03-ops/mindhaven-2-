@@ -7,9 +7,13 @@ import { Modal, StatusLabel } from '../ui/Primitives.tsx';
 export function WellbeingModule({
   onNotify,
   onCounsellingRequested,
+  resetSignal = 0,
+  onSubViewChange,
 }: {
   onNotify: (type: 'success' | 'error' | 'info', message: string) => void;
   onCounsellingRequested?: () => void;
+  resetSignal?: number;
+  onSubViewChange?: (key: string | null, label: string | null) => void;
 }) {
   const [assessments, setAssessments] = useState<AssessmentMeta[]>([]);
   const [history, setHistory] = useState<AssessmentResultItem[]>([]);
@@ -59,6 +63,25 @@ export function WellbeingModule({
   useEffect(() => {
     loadAll();
   }, []);
+
+  useEffect(() => {
+    if (resetSignal > 0) {
+      setActiveAssessment(null);
+      setLatestResult(null);
+      setReferralOpen(false);
+    }
+  }, [resetSignal]);
+
+  useEffect(() => {
+    if (!onSubViewChange) return;
+    if (activeAssessment) {
+      onSubViewChange(`assessment:${activeAssessment.slug}`, activeAssessment.title);
+    } else if (latestResult) {
+      onSubViewChange(`result:${latestResult.id}`, `${latestResult.assessmentTitle} Result`);
+    } else {
+      onSubViewChange(null, null);
+    }
+  }, [activeAssessment, latestResult]);
 
   async function startAssessment(slug: string) {
     try {

@@ -1,8 +1,7 @@
-import React, { useEffect, useState } from 'react';
-import { Bell, CheckCheck, KeyRound, LogOut, Menu, X } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { ArrowLeft, Bell, CheckCheck, Home, KeyRound, LogOut, Menu, Settings, X } from 'lucide-react';
 import { apiFetch } from '../../lib/api.ts';
 import type { AuthUser, NotificationItem } from '../../types.ts';
-import { Modal } from '../ui/Primitives.tsx';
 
 export interface NavTab {
   id: string;
@@ -10,14 +9,41 @@ export interface NavTab {
   icon: React.ComponentType<{ className?: string }>;
 }
 
+interface NavEntry {
+  tab: string;
+  subView: string | null;
+  settings: boolean;
+}
+
 interface WorkspaceShellProps {
   user: AuthUser;
   tabs: NavTab[];
   activeTab: string;
   onSelectTab: (tabId: string) => void;
+  subViewKey?: string | null;
+  subViewLabel?: string | null;
+  onExitSubView?: () => void;
+  onRestoreSubView?: (subViewKey: string) => void;
   onLogout: () => void;
   onNotify: (type: 'success' | 'error' | 'info', message: string) => void;
   children: React.ReactNode;
+}
+
+const ROLE_DASHBOARD_NAMES: Record<AuthUser['role'], string> = {
+  employee: 'Employee Dashboard',
+  hr: 'HR Dashboard',
+  counsellor: 'Counsellor Dashboard',
+  investigator: 'Investigator Dashboard',
+  admin: 'Administrator Dashboard',
+};
+
+function makeNavKey(e: NavEntry): string {
+  return `${e.settings ? '__settings__' : e.tab}::${e.subView || ''}`;
+}
+
+function makeDashboardUrl(role: AuthUser['role'], e: NavEntry): string {
+  const base = e.settings ? `/dashboard/${role}/settings` : `/dashboard/${role}/${e.tab}`;
+  return e.subView && !e.settings ? `${base}?view=${encodeURIComponent(e.subView)}` : base;
 }
 
 export function WorkspaceShell({
@@ -25,6 +51,10 @@ export function WorkspaceShell({
   tabs,
   activeTab,
   onSelectTab,
+  subViewKey = null,
+  subViewLabel = null,
+  onExitSubView,
+  onRestoreSubView,
   onLogout,
   onNotify,
   children,
@@ -34,9 +64,228 @@ export function WorkspaceShell({
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
 
-  const [passwordModalOpen, setPasswordModalOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
+
+  const homeTabId = tabs.some((t) => t.id === 'overview') ? 'overview' : tabs[0]?.id || 'overview';
+  const initialEntry: NavEntry = { tab: activeTab || homeTabId, subView: null, settings: false };
+
+  const [navStack, setNavStack] = useState<NavEntry[]>([initialEntry]);
+  const authSeqRef = useRef(0);
+  const lastNavKeyRef = useRef(makeNavKey(initialEntry));
+  const skipHistoryPushRef = useRef(false);
+
+  const tabsRef = useRef(tabs);
+  const homeTabIdRef = useRef(homeTabId);
+  const activeTabRef = useRef(activeTab);
+  const onSelectTabRef = useRef(onSelectTab);
+  const onExitSubViewRef = useRef(onExitSubView);
+  const onRestoreSubViewRef = useRef(onRestoreSubView);
+
+  tabsRef.current = tabs;
+  homeTabIdRef.current = homeTabId;
+  activeTabRef.current = activeTab;
+  onSelectTabRef.current = onSelectTab;
+  onExitSubViewRef.current = onExitSubView;
+  onRestoreSubViewRef.current = onRestoreSubView;
+
+  // Anchor initial authenticated browser history entry
+  useEffect(() => {
+    const safeTab = tabsRef.current.some((t) => t.id === activeTabRef.current)
+      ? activeTabRef.current
+      : homeTabIdRef.current;
+    const anchor: NavEntry = { tab: safeTab, subView: null, settings: false };
+    authSeqRef.current = 0;
+    lastNavKeyRef.current = makeNavKey(anchor);
+    setNavStack([anchor]);
+    window.history.replaceState(
+      {
+        mhScope: 'auth',
+        mhRole: user.role,
+        mhTab: safeTab,
+        mhSubView: null,
+        mhSettings: false,
+        mhAuthSeq: 0,
+      },
+      '',
+      makeDashboardUrl(user.role, anchor)
+    );
+  }, [user.id, user.role]);
+
+  // Synchronize tab / subview / settings transitions with browser history
+  useEffect(() => {
+    if (!tabsRef.current.some((t) => t.id === activeTab)) {
+      skipHistoryPushRef.current = true;
+      onSelectTabRef.current(homeTabIdRef.current);
+      return;
+    }
+
+    const currentEntry: NavEntry = {
+      tab: activeTab,
+      subView: settingsOpen ? null : subViewKey || null,
+      settings: settingsOpen,
+    };
+    const nextKey = makeNavKey(currentEntry);
+
+    if (skipHistoryPushRef.current) {
+      skipHistoryPushRef.current = false;
+      lastNavKeyRef.current = nextKey;
+      return;
+    }
+
+    if (lastNavKeyRef.current === nextKey) {
+      return;
+    }
+
+    lastNavKeyRef.current = nextKey;
+    authSeqRef.current += 1;
+    window.history.pushState(
+      {
+        mhScope: 'auth',
+        mhRole: user.role,
+        mhTab: currentEntry.tab,
+        mhSubView: currentEntry.subView,
+        mhSettings: currentEntry.settings,
+        mhAuthSeq: authSeqRef.current,
+      },
+      '',
+      makeDashboardUrl(user.role, currentEntry)
+    );
+
+    setNavStack((prev) => {
+      const top = prev[prev.length - 1];
+      if (top && makeNavKey(top) === nextKey) return prev;
+      return [...prev, currentEntry];
+    });
+  }, [activeTab, subViewKey, settingsOpen, user.role]);
+
+  // Guard browser Back/Forward so users stay authenticated inside their own role dashboard
+  useEffect(() => {
+    function handlePopState(e: PopStateEvent) {
+      const state = e.state as {
+        mhScope?: string;
+        mhRole?: string;
+        mhTab?: string;
+        mhSubView?: string | null;
+        mhSettings?: boolean;
+        mhAuthSeq?: number;
+      } | null;
+
+      const currentTabs = tabsRef.current;
+      const fallbackHome = homeTabIdRef.current;
+
+      if (
+        state &&
+        state.mhScope === 'auth' &&
+        state.mhRole === user.role &&
+        state.mhTab &&
+        currentTabs.some((t) => t.id === state.mhTab)
+      ) {
+        const restoredEntry: NavEntry = {
+          tab: state.mhTab,
+          subView: state.mhSettings ? null : state.mhSubView || null,
+          settings: Boolean(state.mhSettings),
+        };
+        const restoredKey = makeNavKey(restoredEntry);
+        authSeqRef.current = typeof state.mhAuthSeq === 'number' ? state.mhAuthSeq : 0;
+        lastNavKeyRef.current = restoredKey;
+        skipHistoryPushRef.current = true;
+
+        setNavStack((prev) => {
+          const idx = prev.findIndex((item) => makeNavKey(item) === restoredKey);
+          return idx >= 0 ? prev.slice(0, idx + 1) : [...prev, restoredEntry];
+        });
+
+        setSettingsOpen(restoredEntry.settings);
+        if (restoredEntry.tab !== activeTabRef.current) {
+          onSelectTabRef.current(restoredEntry.tab);
+        }
+        if (restoredEntry.subView) {
+          onRestoreSubViewRef.current?.(restoredEntry.subView);
+        } else {
+          onExitSubViewRef.current?.();
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        // Block navigating back to login/public pages or unauthorised role dashboards; never log out
+        const homeEntry: NavEntry = { tab: fallbackHome, subView: null, settings: false };
+        authSeqRef.current = 0;
+        lastNavKeyRef.current = makeNavKey(homeEntry);
+        skipHistoryPushRef.current = true;
+        window.history.replaceState(
+          {
+            mhScope: 'auth',
+            mhRole: user.role,
+            mhTab: fallbackHome,
+            mhSubView: null,
+            mhSettings: false,
+            mhAuthSeq: 0,
+          },
+          '',
+          makeDashboardUrl(user.role, homeEntry)
+        );
+        setNavStack([homeEntry]);
+        setSettingsOpen(false);
+        onExitSubViewRef.current?.();
+        onSelectTabRef.current(fallbackHome);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, [user.role]);
+
+  function handleBack() {
+    if (navStack.length > 1 && authSeqRef.current > 0) {
+      window.history.back();
+      return;
+    }
+
+    // Fallback when browser history is unavailable: return to role's main dashboard (never log out)
+    if (settingsOpen || subViewKey || activeTab !== homeTabId) {
+      const homeEntry: NavEntry = { tab: homeTabId, subView: null, settings: false };
+      authSeqRef.current = 0;
+      lastNavKeyRef.current = makeNavKey(homeEntry);
+      skipHistoryPushRef.current = true;
+      setNavStack([homeEntry]);
+      setSettingsOpen(false);
+      onExitSubView?.();
+      if (activeTab !== homeTabId) {
+        onSelectTab(homeTabId);
+      }
+      window.history.replaceState(
+        {
+          mhScope: 'auth',
+          mhRole: user.role,
+          mhTab: homeTabId,
+          mhSubView: null,
+          mhSettings: false,
+          mhAuthSeq: 0,
+        },
+        '',
+        makeDashboardUrl(user.role, homeEntry)
+      );
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function handleHome() {
+    setSettingsOpen(false);
+    onExitSubView?.();
+    if (activeTab !== homeTabId) {
+      onSelectTab(homeTabId);
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function handleSelectSidebarTab(tabId: string) {
+    setSettingsOpen(false);
+    onExitSubView?.();
+    onSelectTab(tabId);
+    setSidebarOpen(false);
+  }
 
   async function loadNotifications() {
     try {
@@ -61,6 +310,8 @@ export function WorkspaceShell({
         await loadNotifications();
       }
       if (n.link_tab && tabs.some((t) => t.id === n.link_tab)) {
+        setSettingsOpen(false);
+        onExitSubView?.();
         onSelectTab(n.link_tab);
       }
       setNotifOpen(false);
@@ -86,7 +337,6 @@ export function WorkspaceShell({
         body: JSON.stringify({ currentPassword, newPassword }),
       });
       onNotify('success', res.message);
-      setPasswordModalOpen(false);
       setCurrentPassword('');
       setNewPassword('');
     } catch (err) {
@@ -101,6 +351,20 @@ export function WorkspaceShell({
     investigator: 'Investigator Workspace',
     admin: 'Organisation Admin',
   };
+
+  const prevEntry = navStack.length > 1 ? navStack[navStack.length - 2] : null;
+  const prevLabel = prevEntry
+    ? prevEntry.settings
+      ? 'Account Settings'
+      : prevEntry.subView
+      ? 'Previous View'
+      : tabs.find((t) => t.id === prevEntry.tab)?.label
+    : null;
+  const backTooltip = prevLabel
+    ? `Go back to ${prevLabel}`
+    : `Go back to ${ROLE_DASHBOARD_NAMES[user.role]}`;
+  const homeTooltip = `Go to ${ROLE_DASHBOARD_NAMES[user.role]}`;
+  const isAtHome = !settingsOpen && !subViewKey && activeTab === homeTabId;
 
   return (
     <div className="min-h-screen flex bg-[#F6F8F7] text-[#343B43]">
@@ -128,14 +392,11 @@ export function WorkspaceShell({
         <nav className="flex-1 p-3 space-y-1 overflow-y-auto">
           <div className="px-3 py-2 text-[11px] font-semibold text-[#78A99B]">{roleLabels[user.role]}</div>
           {tabs.map((t) => {
-            const active = t.id === activeTab;
+            const active = !settingsOpen && t.id === activeTab;
             return (
               <button
                 key={t.id}
-                onClick={() => {
-                  onSelectTab(t.id);
-                  setSidebarOpen(false);
-                }}
+                onClick={() => handleSelectSidebarTab(t.id)}
                 className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors text-left ${
                   active
                     ? 'bg-[#334B67] text-white'
@@ -156,11 +417,18 @@ export function WorkspaceShell({
           </div>
           <div className="flex items-center gap-2 pt-1">
             <button
-              onClick={() => setPasswordModalOpen(true)}
-              className="flex-1 inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 text-xs font-medium border border-[#CBD5E1] rounded-lg hover:bg-[#F6F8F7] whitespace-nowrap"
+              onClick={() => {
+                setSettingsOpen(true);
+                setSidebarOpen(false);
+              }}
+              className={`flex-1 inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 text-xs font-medium border rounded-lg whitespace-nowrap transition-colors ${
+                settingsOpen
+                  ? 'border-[#334B67] bg-[#334B67] text-white'
+                  : 'border-[#CBD5E1] hover:bg-[#F6F8F7] text-[#334B67]'
+              }`}
             >
-              <KeyRound className="w-3.5 h-3.5" />
-              <span>Password</span>
+              <Settings className="w-3.5 h-3.5" />
+              <span>Settings</span>
             </button>
             <button
               onClick={onLogout}
@@ -175,23 +443,79 @@ export function WorkspaceShell({
 
       {/* Main Content */}
       <div className="flex-1 flex flex-col min-w-0">
-        <header className="h-16 bg-white border-b border-[#E2E8E5] px-4 sm:px-6 flex items-center justify-between gap-4 sticky top-0 z-30">
-          <div className="flex items-center gap-3 min-w-0">
+        <header className="h-16 bg-white border-b border-[#E2E8E5] px-3 sm:px-6 flex items-center justify-between gap-2 sm:gap-4 sticky top-0 z-30">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <button
               onClick={() => setSidebarOpen(true)}
               aria-label="Open menu"
-              className="lg:hidden p-2 rounded-lg border border-[#E2E8E5] text-[#334B67]"
+              className="lg:hidden p-2 rounded-lg border border-[#E2E8E5] text-[#334B67] shrink-0"
             >
               <Menu className="w-4 h-4" />
             </button>
-            <div className="text-sm text-[#52606D] truncate">
-              <span className="font-semibold text-[#334B67]">{roleLabels[user.role]}</span>
+
+            {/* Consistent Back & Home Navigation Controls with Readable Labels */}
+            <div className="flex items-center gap-1.5 shrink-0">
+              <div className="relative group">
+                <button
+                  type="button"
+                  onClick={handleBack}
+                  aria-label={backTooltip}
+                  title={backTooltip}
+                  className="inline-flex items-center justify-center gap-1.5 h-9 px-2.5 sm:px-3 rounded-lg border border-[#CBD5E1] bg-[#F6F8F7] text-[#334B67] text-xs font-semibold hover:bg-[#E2E8E5]/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#334B67] transition-colors whitespace-nowrap shrink-0"
+                >
+                  <ArrowLeft className="w-4 h-4 shrink-0" />
+                  <span>Back</span>
+                </button>
+                <span
+                  role="tooltip"
+                  className="pointer-events-none opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity duration-150 absolute left-0 top-full mt-2 px-2.5 py-1 rounded-md bg-[#334B67] text-white text-[11px] font-medium shadow-md whitespace-nowrap z-50"
+                >
+                  {backTooltip}
+                </span>
+              </div>
+
+              <div className="relative group">
+                <button
+                  type="button"
+                  onClick={handleHome}
+                  aria-label={homeTooltip}
+                  title={homeTooltip}
+                  className={`inline-flex items-center justify-center gap-1.5 h-9 px-2.5 sm:px-3 rounded-lg border text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#334B67] transition-colors whitespace-nowrap shrink-0 ${
+                    isAtHome
+                      ? 'border-[#78A99B] bg-[#78A99B]/15 text-[#334B67]'
+                      : 'border-[#CBD5E1] bg-[#F6F8F7] text-[#334B67] hover:bg-[#E2E8E5]/70'
+                  }`}
+                >
+                  <Home className="w-4 h-4 shrink-0" />
+                  <span>Home</span>
+                </button>
+                <span
+                  role="tooltip"
+                  className="pointer-events-none opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity duration-150 absolute left-0 top-full mt-2 px-2.5 py-1 rounded-md bg-[#334B67] text-white text-[11px] font-medium shadow-md whitespace-nowrap z-50"
+                >
+                  {homeTooltip}
+                </span>
+              </div>
+            </div>
+
+            <div className="h-5 w-px bg-[#E2E8E5] hidden md:block shrink-0" aria-hidden="true" />
+
+            <div className="hidden md:flex items-center text-sm text-[#52606D] truncate min-w-0">
+              <span className="font-semibold text-[#334B67] truncate">{roleLabels[user.role]}</span>
               <span className="mx-2 text-[#CBD5E1]">/</span>
-              <span>{tabs.find((t) => t.id === activeTab)?.label || 'Overview'}</span>
+              <span className="truncate">
+                {settingsOpen ? 'Account & Security Settings' : tabs.find((t) => t.id === activeTab)?.label || 'Overview'}
+              </span>
+              {!settingsOpen && subViewLabel && (
+                <>
+                  <span className="mx-2 text-[#CBD5E1]">/</span>
+                  <span className="text-[#334B67] font-medium truncate">{subViewLabel}</span>
+                </>
+              )}
             </div>
           </div>
 
-          <div className="flex items-center gap-3 shrink-0 relative">
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0 relative">
             {user.isDemoOrg && (
               <span className="hidden sm:inline-block px-2.5 py-1 text-xs font-mono-num font-semibold bg-[#F6F8F7] border border-[#78A99B] text-[#285447] rounded-md whitespace-nowrap">
                 DEMO MODE
@@ -255,42 +579,84 @@ export function WorkspaceShell({
           </div>
         </header>
 
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1400px] w-full mx-auto">{children}</main>
-      </div>
+        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1400px] w-full mx-auto">
+          {settingsOpen ? (
+            <div className="max-w-2xl space-y-6">
+              <div>
+                <h1 className="text-2xl font-bold text-[#334B67]">Account &amp; Security Settings</h1>
+                <p className="text-sm text-[#52606D] mt-0.5">
+                  Review your workspace profile and update your account password.
+                </p>
+              </div>
 
-      <Modal open={passwordModalOpen} title="Change Account Password" onClose={() => setPasswordModalOpen(false)} maxWidth="max-w-md">
-        <form onSubmit={handleChangePassword} className="space-y-4">
-          <div>
-            <label className="block text-xs font-medium mb-1">Current Password</label>
-            <input
-              type="password"
-              required
-              value={currentPassword}
-              onChange={(e) => setCurrentPassword(e.target.value)}
-              className="w-full px-3 py-2 border border-[#CBD5E1] rounded-lg text-sm"
-            />
-          </div>
-          <div>
-            <label className="block text-xs font-medium mb-1">New Password (min 8 characters)</label>
-            <input
-              type="password"
-              required
-              minLength={8}
-              value={newPassword}
-              onChange={(e) => setNewPassword(e.target.value)}
-              className="w-full px-3 py-2 border border-[#CBD5E1] rounded-lg text-sm"
-            />
-          </div>
-          <div className="flex justify-end gap-2 pt-2">
-            <button type="button" onClick={() => setPasswordModalOpen(false)} className="px-4 py-2 text-sm border border-[#CBD5E1] rounded-lg">
-              Cancel
-            </button>
-            <button type="submit" className="px-4 py-2 text-sm bg-[#334B67] text-white font-medium rounded-lg">
-              Update Password
-            </button>
-          </div>
-        </form>
-      </Modal>
+              <div className="bg-white border border-[#E2E8E5] rounded-xl p-6 grid sm:grid-cols-2 gap-4 text-sm">
+                <div>
+                  <div className="text-xs text-[#64748B]">Full Name</div>
+                  <div className="font-semibold text-[#334B67] mt-0.5">{user.fullName}</div>
+                </div>
+                <div>
+                  <div className="text-xs text-[#64748B]">Work Email</div>
+                  <div className="font-medium text-[#343B43] mt-0.5">{user.email}</div>
+                </div>
+                <div>
+                  <div className="text-xs text-[#64748B]">Organisation</div>
+                  <div className="font-medium text-[#343B43] mt-0.5">
+                    {user.organisationName} ({user.orgCode})
+                  </div>
+                </div>
+                <div>
+                  <div className="text-xs text-[#64748B]">Assigned Role</div>
+                  <div className="font-medium text-[#78A99B] uppercase mt-0.5">{user.role}</div>
+                </div>
+              </div>
+
+              <div className="bg-white border border-[#E2E8E5] rounded-xl p-6 space-y-4">
+                <div className="flex items-center gap-2">
+                  <KeyRound className="w-4 h-4 text-[#334B67]" />
+                  <h2 className="text-base font-semibold text-[#334B67]">Change Account Password</h2>
+                </div>
+                <form onSubmit={handleChangePassword} className="space-y-4">
+                  <div>
+                    <label className="block text-xs font-medium mb-1">Current Password</label>
+                    <input
+                      type="password"
+                      required
+                      value={currentPassword}
+                      onChange={(e) => setCurrentPassword(e.target.value)}
+                      className="w-full px-3 py-2 border border-[#CBD5E1] rounded-lg text-sm"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium mb-1">New Password (min 8 characters)</label>
+                    <input
+                      type="password"
+                      required
+                      minLength={8}
+                      value={newPassword}
+                      onChange={(e) => setNewPassword(e.target.value)}
+                      className="w-full px-3 py-2 border border-[#CBD5E1] rounded-lg text-sm"
+                    />
+                  </div>
+                  <div className="flex items-center justify-end gap-2 pt-2">
+                    <button
+                      type="button"
+                      onClick={handleBack}
+                      className="px-4 py-2 text-sm border border-[#CBD5E1] text-[#334B67] rounded-lg hover:bg-[#F6F8F7]"
+                    >
+                      Back
+                    </button>
+                    <button type="submit" className="px-4 py-2 text-sm bg-[#334B67] text-white font-medium rounded-lg hover:bg-[#293D54]">
+                      Update Password
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          ) : (
+            children
+          )}
+        </main>
+      </div>
     </div>
   );
 }

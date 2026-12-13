@@ -1,10 +1,12 @@
 import React, { useState } from 'react';
 import {
+  ArrowLeft,
   ArrowRight,
   Building2,
   CheckCircle2,
   FileText,
   HeartHandshake,
+  Home,
   Lock,
   MessageSquareLock,
   Scale,
@@ -20,9 +22,28 @@ import type { AuthUser, PublicPage } from '../types.ts';
 interface PublicPagesProps {
   page: PublicPage;
   onNavigate: (page: PublicPage) => void;
+  onBack: () => void;
+  onHome: () => void;
+  canGoBack: boolean;
   onAuthSuccess: (user: AuthUser) => void;
   onNotify: (type: 'success' | 'error' | 'info', message: string) => void;
 }
+
+const PUBLIC_PAGE_LABELS: Record<PublicPage, string> = {
+  home: 'Home',
+  about: 'About Us',
+  mission: 'Our Mission',
+  features: 'Features',
+  'how-it-works': 'How It Works',
+  organisations: 'For Organisations',
+  wellbeing: 'Employee Well-being',
+  register: 'Organisation Registration',
+  onboard: 'Invitation Onboarding',
+  login: 'Employee Login',
+  demo: 'Explore Live Demo',
+  contact: 'Contact Us',
+  privacy: 'Privacy & Data Policy',
+};
 
 const DEMO_ACCOUNTS = [
   {
@@ -88,7 +109,7 @@ function ResilientPhoto({
   );
 }
 
-export function PublicSite({ page, onNavigate, onAuthSuccess, onNotify }: PublicPagesProps) {
+export function PublicSite({ page, onNavigate, onBack, onHome, canGoBack, onAuthSuccess, onNotify }: PublicPagesProps) {
   // Login & Recovery state
   const [loginEmail, setLoginEmail] = useState('');
   const [loginPassword, setLoginPassword] = useState('');
@@ -304,11 +325,48 @@ export function PublicSite({ page, onNavigate, onAuthSuccess, onNotify }: Public
       </header>
 
       <main className="flex-1">
+        {/* Consistent Upper-Left Back & Home Navigation Strip Across Every Public Page */}
+        <div className="bg-[#F6F8F7] border-b border-[#E2E8E5]/80">
+          <div className="max-w-7xl mx-auto px-6 py-2.5 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={onBack}
+                title={canGoBack ? 'Go back to the previous page' : 'Return to MINDHAVEN Home'}
+                aria-label="Go back"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#CBD5E1] bg-white text-[#334B67] text-xs font-semibold hover:bg-[#E2E8E5]/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#334B67] transition-colors whitespace-nowrap"
+              >
+                <ArrowLeft className="w-4 h-4 shrink-0" />
+                <span>Back</span>
+              </button>
+              <button
+                type="button"
+                onClick={onHome}
+                title="Go to MINDHAVEN Home"
+                aria-label="Go to Home"
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#334B67] transition-colors whitespace-nowrap ${
+                  page === 'home'
+                    ? 'border-[#78A99B] bg-[#78A99B]/15 text-[#334B67]'
+                    : 'border-[#CBD5E1] bg-white text-[#334B67] hover:bg-[#E2E8E5]/50'
+                }`}
+              >
+                <Home className="w-4 h-4 shrink-0" />
+                <span>Home</span>
+              </button>
+            </div>
+            <div className="text-xs text-[#52606D] font-medium">
+              <span>MINDHAVEN</span>
+              <span className="mx-1.5 text-[#CBD5E1]">/</span>
+              <span className="text-[#334B67]">{PUBLIC_PAGE_LABELS[page]}</span>
+            </div>
+          </div>
+        </div>
+
         {/* HOME PAGE */}
         {page === 'home' && (
           <>
             {/* Hero Section */}
-            <section className="max-w-7xl mx-auto px-6 pt-12 pb-16 lg:py-20">
+            <section className="max-w-7xl mx-auto px-6 pt-8 pb-16 lg:py-16">
               <div className="grid lg:grid-cols-12 gap-12 items-stretch">
                 <div className="lg:col-span-6 flex flex-col justify-center space-y-6">
                   <p className="text-sm font-semibold text-[#78A99B]">
