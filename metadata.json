@@ -1,0 +1,6 @@
+{
+  "name": "MINDHAVEN",
+  "description": "A Voice Without Fear. A Workplace That Cares. Multi-tenant workplace grievance management and employee well-being platform.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

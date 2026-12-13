@@ -1,0 +1,55 @@
+{
+  "entities": {
+    "UserPreference": {
+      "title": "UserPreference",
+      "description": "Private workspace UI and notification preferences for authenticated users.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the owner."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 200,
+          "description": "Verified email address."
+        },
+        "compactMode": {
+          "type": "boolean",
+          "description": "Dashboard density preference."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update."
+        }
+      },
+      "required": ["uid", "email", "compactMode", "updatedAt"]
+    },
+    "SystemHealth": {
+      "title": "SystemHealth",
+      "description": "Read-only connection verification marker.",
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string",
+          "maxLength": 32
+        }
+      },
+      "required": ["status"]
+    }
+  },
+  "firestore": {
+    "/userPreferences/{userId}": {
+      "schema": { "$ref": "#/entities/UserPreference" },
+      "description": "Per-user private workspace preferences isolated by UID."
+    },
+    "/test/{docId}": {
+      "schema": { "$ref": "#/entities/SystemHealth" },
+      "description": "Startup Firestore connectivity probe."
+    }
+  }
+}
