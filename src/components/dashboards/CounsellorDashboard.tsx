@@ -7,13 +7,29 @@ import {
   MessageSquareLock,
   ShieldAlert,
 } from 'lucide-react';
-import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { Bar, BarChart, CartesianGrid, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { apiFetch } from '../../lib/api.ts';
 import type { AuthUser, ComplaintItem, CounsellingRequestItem, CounsellingSessionItem, MeetingRequestItem } from '../../types.ts';
 import { EmptyState, KpiCard, Modal, StatusLabel } from '../ui/Primitives.tsx';
 import { MeetingsPanel } from '../shared/MeetingsPanel.tsx';
 import { MessagingPortal } from '../shared/MessagingPortal.tsx';
 import { WorkspaceShell, type NavTab } from '../shared/WorkspaceShell.tsx';
+
+const CONCERN_COLORS: Record<string, string> = {
+  'Low Concern': '#16A34A',
+  'Moderate Concern': '#F59E0B',
+  'High Concern': '#E11D48',
+};
+
+const TOOL_COLORS = ['#3730A3', '#0D9488', '#F97360', '#F59E0B'];
+
+const TOOLTIP_STYLE = {
+  borderRadius: '12px',
+  border: '1px solid #E5E3F1',
+  boxShadow: '0 8px 24px rgba(37, 36, 58, 0.08)',
+  fontSize: '12px',
+  color: '#25243A',
+};
 
 export function CounsellorDashboard({
   user,
@@ -175,47 +191,55 @@ export function CounsellorDashboard({
       {activeTab === 'overview' && (
         <div className="space-y-6">
           <div>
-            <h1 className="text-2xl font-bold text-[#334B67]">Workplace Counsellor Dashboard</h1>
-            <p className="text-sm text-[#52606D] mt-0.5">
+            <h1 className="text-2xl font-bold text-[#25243A]">Workplace Counsellor Dashboard</h1>
+            <p className="text-sm text-[#565472] mt-0.5">
               Private employee assistance space. Confidential session notes are never accessible to HR or Organisation Admins.
             </p>
           </div>
 
           <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
-            <KpiCard label="Total Requests" value={requests.length} />
-            <KpiCard label="Pending Review" value={pendingCount} />
-            <KpiCard label="Accepted" value={acceptedCount} />
-            <KpiCard label="Completed Sessions" value={completedCount} />
-            <KpiCard label="Upcoming Meetings" value={upcomingMeetings} />
+            <KpiCard label="Total Requests" value={requests.length} tone="indigo" />
+            <KpiCard label="Pending Review" value={pendingCount} tone="amber" />
+            <KpiCard label="Accepted" value={acceptedCount} tone="teal" />
+            <KpiCard label="Completed Sessions" value={completedCount} tone="emerald" />
+            <KpiCard label="Upcoming Meetings" value={upcomingMeetings} tone="coral" />
           </div>
 
           {wellbeingOrg && (
             <div className="grid lg:grid-cols-2 gap-6">
-              <div className="bg-white border border-[#E2E8E5] rounded-xl p-6 space-y-4">
-                <h2 className="text-base font-semibold text-[#334B67]">Organisational Well-Being Screening Distribution</h2>
+              <div className="bg-white border border-[#E5E3F1] rounded-2xl shadow-sm p-6 space-y-4">
+                <h2 className="text-base font-bold text-[#25243A]">Organisational Well-Being Screening Distribution</h2>
                 <div className="h-60">
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={wellbeingOrg.byConcern}>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#E2E8E5" />
-                      <XAxis dataKey="level" tick={{ fontSize: 11, fill: '#52606D' }} />
-                      <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: '#52606D' }} />
-                      <Tooltip />
-                      <Bar dataKey="count" name="Assessments" fill="#78A99B" radius={[6, 6, 0, 0]} />
+                      <CartesianGrid strokeDasharray="3 3" stroke="#E5E3F1" />
+                      <XAxis dataKey="level" tick={{ fontSize: 11, fill: '#565472' }} />
+                      <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: '#565472' }} />
+                      <Tooltip contentStyle={TOOLTIP_STYLE} />
+                      <Bar dataKey="count" name="Assessments" radius={[8, 8, 0, 0]}>
+                        {wellbeingOrg.byConcern.map((entry, idx) => (
+                          <Cell key={idx} fill={CONCERN_COLORS[entry.level] || '#0D9488'} />
+                        ))}
+                      </Bar>
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
               </div>
 
-              <div className="bg-white border border-[#E2E8E5] rounded-xl p-6 space-y-4">
-                <h2 className="text-base font-semibold text-[#334B67]">Average Strain Across Screening Tools</h2>
+              <div className="bg-white border border-[#E5E3F1] rounded-2xl shadow-sm p-6 space-y-4">
+                <h2 className="text-base font-bold text-[#25243A]">Average Strain Across Screening Tools</h2>
                 <div className="h-60">
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={wellbeingOrg.byAssessment}>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#E2E8E5" />
-                      <XAxis dataKey="title" tick={{ fontSize: 10, fill: '#52606D' }} />
-                      <YAxis domain={[0, 100]} tick={{ fontSize: 11, fill: '#52606D' }} />
-                      <Tooltip />
-                      <Bar dataKey="avgPercentage" name="Avg Score %" fill="#334B67" radius={[6, 6, 0, 0]} />
+                      <CartesianGrid strokeDasharray="3 3" stroke="#E5E3F1" />
+                      <XAxis dataKey="title" tick={{ fontSize: 10, fill: '#565472' }} />
+                      <YAxis domain={[0, 100]} tick={{ fontSize: 11, fill: '#565472' }} />
+                      <Tooltip contentStyle={TOOLTIP_STYLE} />
+                      <Bar dataKey="avgPercentage" name="Avg Score %" radius={[8, 8, 0, 0]}>
+                        {wellbeingOrg.byAssessment.map((_, idx) => (
+                          <Cell key={idx} fill={TOOL_COLORS[idx % TOOL_COLORS.length]} />
+                        ))}
+                      </Bar>
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
@@ -229,18 +253,18 @@ export function CounsellorDashboard({
       {activeTab === 'requests' && (
         <div className="space-y-4">
           <div>
-            <h1 className="text-xl font-bold text-[#334B67]">Incoming Counselling Requests</h1>
-            <p className="text-xs text-[#52606D]">Screening results appear only where the employee explicitly granted consent.</p>
+            <h1 className="text-xl font-bold text-[#25243A]">Incoming Counselling Requests</h1>
+            <p className="text-xs text-[#565472]">Screening results appear only where the employee explicitly granted consent.</p>
           </div>
 
           {requests.length === 0 ? (
             <EmptyState title="No counselling requests" description="Employee counselling requests will appear here." />
           ) : (
-            <div className="bg-white border border-[#E2E8E5] rounded-xl overflow-hidden">
+            <div className="bg-white border border-[#E5E3F1] rounded-2xl shadow-sm overflow-hidden">
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse text-sm">
                   <thead>
-                    <tr className="border-b border-[#E2E8E5] bg-[#F6F8F7] text-xs font-semibold text-[#52606D]">
+                    <tr className="border-b border-[#E5E3F1] bg-[#F8F7FC] text-xs font-semibold text-[#565472]">
                       <th className="py-3 px-4">Employee</th>
                       <th className="py-3 px-4">Reason &amp; Consented Screening</th>
                       <th className="py-3 px-4">Preferred Schedule</th>
@@ -248,24 +272,24 @@ export function CounsellorDashboard({
                       <th className="py-3 px-4 text-right">Actions</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#E2E8E5]">
+                  <tbody className="divide-y divide-[#E5E3F1]">
                     {requests.map((r) => (
-                      <tr key={r.id}>
-                        <td className="py-3.5 px-4 text-xs font-semibold text-[#334B67]">
+                      <tr key={r.id} className="hover:bg-[#F8F7FC]/70">
+                        <td className="py-3.5 px-4 text-xs font-semibold text-[#3730A3]">
                           {r.employeeDisplay || 'Employee'}
-                          <div className="font-normal text-[#64748B]">{r.isAnonymous ? 'Anonymous' : 'Identified'}</div>
+                          <div className="font-normal text-[#787596]">{r.isAnonymous ? 'Anonymous' : 'Identified'}</div>
                         </td>
                         <td className="py-3.5 px-4">
-                          <div className="text-sm text-[#343B43]">{r.reason}</div>
+                          <div className="text-sm text-[#25243A] font-medium">{r.reason}</div>
                           {r.shareAssessmentConsent && r.concernLevel && (
-                            <div className="text-xs text-[#78A99B] mt-1">
+                            <div className="text-xs text-[#0F766E] font-medium mt-1">
                               Consented Screening: {r.assessmentTitle} · {r.concernLevel} ({r.assessmentPercentage}%)
                             </div>
                           )}
                         </td>
-                        <td className="py-3.5 px-4 text-xs font-mono-num">
+                        <td className="py-3.5 px-4 text-xs font-mono-num text-[#25243A]">
                           <div>{r.proposedDate || r.preferredDate}</div>
-                          <div className="text-[#64748B]">{r.preferredMethod}</div>
+                          <div className="text-[#787596]">{r.preferredMethod}</div>
                         </td>
                         <td className="py-3.5 px-4">
                           <StatusLabel status={r.status} />
@@ -276,7 +300,7 @@ export function CounsellorDashboard({
                               <>
                                 <button
                                   onClick={() => acceptRequest(r.id)}
-                                  className="px-2.5 py-1 bg-[#334B67] text-white text-xs font-medium rounded-md"
+                                  className="px-2.5 py-1 bg-[#16A34A] hover:bg-[#15803D] text-white text-xs font-semibold rounded-md"
                                 >
                                   Accept
                                 </button>
@@ -285,19 +309,19 @@ export function CounsellorDashboard({
                                     setReqModal({ req: r, mode: 'Rescheduled' });
                                     setProposedDate(r.preferredDate);
                                   }}
-                                  className="px-2.5 py-1 border border-[#CBD5E1] text-[#334B67] text-xs font-medium rounded-md"
+                                  className="px-2.5 py-1 border border-[#D3CFE6] text-[#3730A3] hover:bg-[#EEF2FF] text-xs font-semibold rounded-md"
                                 >
                                   Propose Time
                                 </button>
                                 <button
                                   onClick={() => setReqModal({ req: r, mode: 'Declined' })}
-                                  className="px-2.5 py-1 border border-[#CBD5E1] text-[#8E3530] text-xs font-medium rounded-md"
+                                  className="px-2.5 py-1 border border-[#FECDD3] text-[#BE123C] hover:bg-[#FFF1F2] text-xs font-semibold rounded-md"
                                 >
                                   Decline
                                 </button>
                               </>
                             ) : (
-                              <span className="text-xs text-[#94A3B8]">—</span>
+                              <span className="text-xs text-[#787596]">—</span>
                             )}
                           </div>
                         </td>
@@ -315,8 +339,8 @@ export function CounsellorDashboard({
       {activeTab === 'sessions' && (
         <div className="space-y-4">
           <div>
-            <h1 className="text-xl font-bold text-[#334B67]">Confidential Counselling Sessions</h1>
-            <p className="text-xs text-[#52606D]">
+            <h1 className="text-xl font-bold text-[#25243A]">Confidential Counselling Sessions</h1>
+            <p className="text-xs text-[#565472]">
               Session notes stay strictly within Counselling. Escalating a concern to Investigators never transfers private counselling notes.
             </p>
           </div>
@@ -325,19 +349,19 @@ export function CounsellorDashboard({
           ) : (
             <div className="grid md:grid-cols-2 gap-4">
               {sessions.map((s) => (
-                <div key={s.id} className="bg-white border border-[#E2E8E5] rounded-xl p-5 space-y-3">
+                <div key={s.id} className="bg-white border border-[#E5E3F1] rounded-2xl shadow-sm p-5 space-y-3">
                   <div className="flex items-center justify-between">
-                    <span className="text-sm font-semibold text-[#334B67]">{s.employee_name || 'Employee'}</span>
+                    <span className="text-sm font-bold text-[#25243A]">{s.employee_name || 'Employee'}</span>
                     <StatusLabel status={s.status} />
                   </div>
-                  <div className="text-xs font-mono-num text-[#52606D]">
+                  <div className="text-xs font-mono-num text-[#565472]">
                     {s.scheduled_at} · {s.method}
                   </div>
-                  <div className="text-xs bg-[#F6F8F7] border border-[#E2E8E5] rounded-lg p-3 text-[#343B43]">
+                  <div className="text-xs bg-[#F8F7FC] border border-[#E5E3F1] rounded-xl p-3 text-[#25243A]">
                     {s.confidential_notes || 'No confidential notes recorded yet.'}
                   </div>
                   {s.forwarded_to_investigator === 1 && (
-                    <div className="text-xs text-[#78A99B] font-medium">
+                    <div className="text-xs text-[#0F766E] font-semibold">
                       Escalated to Investigator ({s.forwarding_reason})
                     </div>
                   )}
@@ -348,13 +372,13 @@ export function CounsellorDashboard({
                         setSessionNotes(s.confidential_notes || '');
                         setSessionStatus(s.status);
                       }}
-                      className="px-3 py-1.5 bg-[#334B67] text-white text-xs font-medium rounded-lg"
+                      className="px-3 py-1.5 bg-[#3730A3] hover:bg-[#312E81] text-white text-xs font-semibold rounded-lg"
                     >
                       Update Notes / Status
                     </button>
                     <button
                       onClick={() => setForwardModal(s)}
-                      className="px-3 py-1.5 border border-[#CBD5E1] text-[#334B67] text-xs font-medium rounded-lg"
+                      className="px-3 py-1.5 border border-[#D3CFE6] text-[#0F766E] hover:bg-[#F0FDFA] text-xs font-semibold rounded-lg"
                     >
                       Forward Authorised Concern
                     </button>
@@ -373,24 +397,24 @@ export function CounsellorDashboard({
       {activeTab === 'grievances' && (
         <div className="space-y-4">
           <div>
-            <h1 className="text-xl font-bold text-[#334B67]">Restricted Grievances Shared With Counsellor</h1>
-            <p className="text-xs text-[#52606D]">Only grievances where employees explicitly chose Counsellor visibility appear here.</p>
+            <h1 className="text-xl font-bold text-[#25243A]">Restricted Grievances Shared With Counsellor</h1>
+            <p className="text-xs text-[#565472]">Only grievances where employees explicitly chose Counsellor visibility appear here.</p>
           </div>
           {grievances.length === 0 ? (
             <EmptyState title="No restricted grievances shared" description="Grievances marked Counsellor-only or HR & Counsellor appear here." />
           ) : (
             <div className="grid gap-4">
               {grievances.map((g) => (
-                <div key={g.id} className="bg-white border border-[#E2E8E5] rounded-xl p-5 space-y-2">
+                <div key={g.id} className="bg-white border border-[#E5E3F1] rounded-2xl shadow-sm p-5 space-y-2">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="text-xs font-mono-num font-semibold text-[#78A99B]">
+                    <div className="text-xs font-mono-num font-semibold text-[#0F766E]">
                       {g.referenceId} · {g.category} · {g.department}
                     </div>
                     <StatusLabel status={g.status} />
                   </div>
-                  <h3 className="text-base font-semibold text-[#334B67]">{g.title}</h3>
-                  <p className="text-sm text-[#52606D]">{g.description}</p>
-                  <div className="text-xs text-[#64748B]">Reporter: {g.reporterDisplay}</div>
+                  <h3 className="text-base font-bold text-[#25243A]">{g.title}</h3>
+                  <p className="text-sm text-[#565472]">{g.description}</p>
+                  <div className="text-xs text-[#787596]">Reporter: {g.reporterDisplay}</div>
                 </div>
               ))}
             </div>
@@ -407,30 +431,30 @@ export function CounsellorDashboard({
         <form onSubmit={submitReqAction} className="space-y-4">
           {reqModal?.mode === 'Rescheduled' && (
             <div>
-              <label className="block text-xs font-medium mb-1">Proposed Date &amp; Time *</label>
+              <label className="block text-xs font-semibold text-[#25243A] mb-1">Proposed Date &amp; Time *</label>
               <input
                 required
                 value={proposedDate}
                 onChange={(e) => setProposedDate(e.target.value)}
-                className="w-full px-3 py-2 border border-[#CBD5E1] rounded-lg text-sm font-mono-num"
+                className="w-full px-3 py-2 border border-[#D3CFE6] rounded-lg text-sm font-mono-num focus:outline-none focus:border-[#3730A3]"
               />
             </div>
           )}
           <div>
-            <label className="block text-xs font-medium mb-1">Message to Employee</label>
+            <label className="block text-xs font-semibold text-[#25243A] mb-1">Message to Employee</label>
             <textarea
               rows={3}
               required={reqModal?.mode === 'Declined'}
               value={counsellorNotes}
               onChange={(e) => setCounsellorNotes(e.target.value)}
-              className="w-full px-3 py-2 border border-[#CBD5E1] rounded-lg text-sm"
+              className="w-full px-3 py-2 border border-[#D3CFE6] rounded-lg text-sm focus:outline-none focus:border-[#3730A3]"
             />
           </div>
           <div className="flex justify-end gap-2">
-            <button type="button" onClick={() => setReqModal(null)} className="px-4 py-2 text-sm border border-[#CBD5E1] rounded-lg">
+            <button type="button" onClick={() => setReqModal(null)} className="px-4 py-2 text-sm border border-[#D3CFE6] rounded-lg text-[#565472] hover:bg-[#F8F7FC]">
               Cancel
             </button>
-            <button type="submit" className="px-4 py-2 text-sm bg-[#334B67] text-white font-medium rounded-lg">
+            <button type="submit" className={`px-4 py-2 text-sm text-white font-semibold rounded-lg ${reqModal?.mode === 'Declined' ? 'bg-[#E11D48] hover:bg-[#BE123C]' : 'bg-[#3730A3] hover:bg-[#312E81]'}`}>
               Confirm
             </button>
           </div>
@@ -440,11 +464,11 @@ export function CounsellorDashboard({
       <Modal open={Boolean(sessionModal)} title="Confidential Session Record" onClose={() => setSessionModal(null)} maxWidth="max-w-lg">
         <form onSubmit={saveSessionUpdate} className="space-y-4">
           <div>
-            <label className="block text-xs font-medium mb-1">Session Status</label>
+            <label className="block text-xs font-semibold text-[#25243A] mb-1">Session Status</label>
             <select
               value={sessionStatus}
               onChange={(e) => setSessionStatus(e.target.value as 'Scheduled' | 'Completed' | 'Cancelled')}
-              className="w-full px-3 py-2 border border-[#CBD5E1] rounded-lg text-sm"
+              className="w-full px-3 py-2 border border-[#D3CFE6] rounded-lg text-sm focus:outline-none focus:border-[#3730A3]"
             >
               <option value="Scheduled">Scheduled</option>
               <option value="Completed">Completed</option>
@@ -452,19 +476,19 @@ export function CounsellorDashboard({
             </select>
           </div>
           <div>
-            <label className="block text-xs font-medium mb-1">Confidential Session Notes (Counsellor-Only)</label>
+            <label className="block text-xs font-semibold text-[#25243A] mb-1">Confidential Session Notes (Counsellor-Only)</label>
             <textarea
               rows={5}
               value={sessionNotes}
               onChange={(e) => setSessionNotes(e.target.value)}
-              className="w-full px-3 py-2 border border-[#CBD5E1] rounded-lg text-sm"
+              className="w-full px-3 py-2 border border-[#D3CFE6] rounded-lg text-sm focus:outline-none focus:border-[#3730A3]"
             />
           </div>
           <div className="flex justify-end gap-2">
-            <button type="button" onClick={() => setSessionModal(null)} className="px-4 py-2 text-sm border border-[#CBD5E1] rounded-lg">
+            <button type="button" onClick={() => setSessionModal(null)} className="px-4 py-2 text-sm border border-[#D3CFE6] rounded-lg text-[#565472] hover:bg-[#F8F7FC]">
               Cancel
             </button>
-            <button type="submit" className="px-4 py-2 text-sm bg-[#334B67] text-white font-medium rounded-lg">
+            <button type="submit" className="px-4 py-2 text-sm bg-[#3730A3] hover:bg-[#312E81] text-white font-semibold rounded-lg">
               Save Confidential Record
             </button>
           </div>
@@ -473,38 +497,38 @@ export function CounsellorDashboard({
 
       <Modal open={Boolean(forwardModal)} title="Authorised Escalation to Investigator" onClose={() => setForwardModal(null)} maxWidth="max-w-lg">
         <form onSubmit={submitForward} className="space-y-4">
-          <div className="p-3 bg-[#FFFBF2] border border-[#D9AD64] rounded-lg text-xs text-[#9A5B13]">
+          <div className="p-3 bg-[#FFFBEB] border border-[#FDE68A] rounded-lg text-xs text-[#92400E]">
             Counsellors may forward concerns only with explicit employee authorisation or a documented legal/safety exception. Confidential counselling notes are never transferred.
           </div>
           <div>
-            <label className="block text-xs font-medium mb-1">Case Title *</label>
-            <input required minLength={5} value={forwardForm.title} onChange={(e) => setForwardForm({ ...forwardForm, title: e.target.value })} className="w-full px-3 py-2 border border-[#CBD5E1] rounded-lg text-sm" />
+            <label className="block text-xs font-semibold text-[#25243A] mb-1">Case Title *</label>
+            <input required minLength={5} value={forwardForm.title} onChange={(e) => setForwardForm({ ...forwardForm, title: e.target.value })} className="w-full px-3 py-2 border border-[#D3CFE6] rounded-lg text-sm focus:outline-none focus:border-[#3730A3]" />
           </div>
           <div className="grid grid-cols-2 gap-3">
-            <select value={forwardForm.category} onChange={(e) => setForwardForm({ ...forwardForm, category: e.target.value })} className="px-3 py-2 border border-[#CBD5E1] rounded-lg text-sm">
+            <select value={forwardForm.category} onChange={(e) => setForwardForm({ ...forwardForm, category: e.target.value })} className="px-3 py-2 border border-[#D3CFE6] rounded-lg text-sm focus:outline-none focus:border-[#3730A3]">
               <option value="Workplace Harassment">Workplace Harassment</option>
               <option value="Sexual Harassment">Sexual Harassment</option>
               <option value="Bullying">Bullying</option>
               <option value="Workplace Safety">Workplace Safety</option>
               <option value="Management Misconduct">Management Misconduct</option>
             </select>
-            <input required value={forwardForm.department} onChange={(e) => setForwardForm({ ...forwardForm, department: e.target.value })} placeholder="Department" className="px-3 py-2 border border-[#CBD5E1] rounded-lg text-sm" />
+            <input required value={forwardForm.department} onChange={(e) => setForwardForm({ ...forwardForm, department: e.target.value })} placeholder="Department" className="px-3 py-2 border border-[#D3CFE6] rounded-lg text-sm focus:outline-none focus:border-[#3730A3]" />
           </div>
           <div>
-            <label className="block text-xs font-medium mb-1">Factual Referral Summary (No Private Session Notes) *</label>
-            <textarea required minLength={15} rows={3} value={forwardForm.summary} onChange={(e) => setForwardForm({ ...forwardForm, summary: e.target.value })} className="w-full px-3 py-2 border border-[#CBD5E1] rounded-lg text-sm" />
+            <label className="block text-xs font-semibold text-[#25243A] mb-1">Factual Referral Summary (No Private Session Notes) *</label>
+            <textarea required minLength={15} rows={3} value={forwardForm.summary} onChange={(e) => setForwardForm({ ...forwardForm, summary: e.target.value })} className="w-full px-3 py-2 border border-[#D3CFE6] rounded-lg text-sm focus:outline-none focus:border-[#3730A3]" />
           </div>
-          <label className="flex items-center gap-2 text-xs">
+          <label className="flex items-center gap-2 text-xs text-[#25243A]">
             <input type="checkbox" checked={forwardForm.employeeConsented} onChange={(e) => setForwardForm({ ...forwardForm, employeeConsented: e.target.checked })} />
             <span>Employee explicitly authorised this grievance escalation</span>
           </label>
           <div>
-            <label className="block text-xs font-medium mb-1">Authorization / Exception Basis *</label>
-            <input required={!forwardForm.employeeConsented} value={forwardForm.authorizationBasis} onChange={(e) => setForwardForm({ ...forwardForm, authorizationBasis: e.target.value })} placeholder="Consent confirmation or documented safety/legal exception" className="w-full px-3 py-2 border border-[#CBD5E1] rounded-lg text-sm" />
+            <label className="block text-xs font-semibold text-[#25243A] mb-1">Authorization / Exception Basis *</label>
+            <input required={!forwardForm.employeeConsented} value={forwardForm.authorizationBasis} onChange={(e) => setForwardForm({ ...forwardForm, authorizationBasis: e.target.value })} placeholder="Consent confirmation or documented safety/legal exception" className="w-full px-3 py-2 border border-[#D3CFE6] rounded-lg text-sm focus:outline-none focus:border-[#3730A3]" />
           </div>
           <div className="flex justify-end gap-2">
-            <button type="button" onClick={() => setForwardModal(null)} className="px-4 py-2 text-sm border border-[#CBD5E1] rounded-lg">Cancel</button>
-            <button type="submit" className="px-4 py-2 text-sm bg-[#334B67] text-white font-medium rounded-lg">Forward to Investigator</button>
+            <button type="button" onClick={() => setForwardModal(null)} className="px-4 py-2 text-sm border border-[#D3CFE6] rounded-lg text-[#565472] hover:bg-[#F8F7FC]">Cancel</button>
+            <button type="submit" className="px-4 py-2 text-sm bg-[#3730A3] hover:bg-[#312E81] text-white font-semibold rounded-lg">Forward to Investigator</button>
           </div>
         </form>
       </Modal>

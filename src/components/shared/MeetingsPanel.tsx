@@ -100,14 +100,14 @@ export function MeetingsPanel({
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-xl font-bold text-[#334B67]">Meeting Management</h2>
-          <p className="text-xs text-[#52606D] mt-0.5">
+          <h2 className="text-xl font-bold text-[#3730A3]">Meeting Management</h2>
+          <p className="text-xs text-[#565472] mt-0.5">
             Schedule confidential consultations, propose alternative slots, or confirm upcoming appointments.
           </p>
         </div>
         <button
           onClick={() => setCreateOpen(true)}
-          className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#334B67] text-white text-sm font-medium rounded-lg hover:bg-[#293D54] whitespace-nowrap"
+          className="inline-flex items-center gap-1.5 px-4 py-2.5 bg-gradient-to-r from-[#3730A3] to-[#4338CA] text-white text-sm font-semibold rounded-xl hover:from-[#312E81] hover:to-[#3730A3] shadow-sm whitespace-nowrap"
         >
           <Plus className="w-4 h-4" />
           <span>{user.role === 'employee' ? 'Request Meeting' : 'Schedule Employee Meeting'}</span>
@@ -122,35 +122,35 @@ export function MeetingsPanel({
           onAction={() => setCreateOpen(true)}
         />
       ) : (
-        <div className="bg-white border border-[#E2E8E5] rounded-xl overflow-hidden">
+        <div className="bg-white border border-[#E5E3F1] rounded-2xl overflow-hidden shadow-[0_2px_12px_rgba(37,36,58,0.03)]">
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-sm">
               <thead>
-                <tr className="border-b border-[#E2E8E5] bg-[#F6F8F7] text-xs font-semibold text-[#52606D]">
-                  <th className="py-3 px-4">Subject</th>
-                  <th className="py-3 px-4">With</th>
-                  <th className="py-3 px-4">Date &amp; Method</th>
-                  <th className="py-3 px-4">Status</th>
-                  <th className="py-3 px-4 text-right">Actions</th>
+                <tr className="border-b border-[#E5E3F1] bg-[#F8F7FC] text-xs font-semibold text-[#565472]">
+                  <th className="py-3.5 px-4">Subject</th>
+                  <th className="py-3.5 px-4">With</th>
+                  <th className="py-3.5 px-4">Date &amp; Method</th>
+                  <th className="py-3.5 px-4">Status</th>
+                  <th className="py-3.5 px-4 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E2E8E5]">
+              <tbody className="divide-y divide-[#E5E3F1]">
                 {meetings.map((m) => (
-                  <tr key={m.id} className="hover:bg-[#F6F8F7]/60">
+                  <tr key={m.id} className="hover:bg-[#EEF2FF]/35 transition-colors">
                     <td className="py-3.5 px-4">
-                      <div className="font-medium text-[#334B67]">{m.title}</div>
-                      <div className="text-xs text-[#52606D] mt-0.5">{m.purpose}</div>
-                      {m.response_note && <div className="text-xs text-[#78A99B] mt-1">Note: {m.response_note}</div>}
+                      <div className="font-semibold text-[#3730A3]">{m.title}</div>
+                      <div className="text-xs text-[#565472] mt-0.5">{m.purpose}</div>
+                      {m.response_note && <div className="text-xs text-[#0F766E] mt-1 font-medium">Note: {m.response_note}</div>}
                     </td>
-                    <td className="py-3.5 px-4 text-xs text-[#52606D]">
+                    <td className="py-3.5 px-4 text-xs text-[#565472]">
                       {user.role === 'employee' ? m.target_name || m.target_role.toUpperCase() : m.requester_name || 'Employee'}
                     </td>
                     <td className="py-3.5 px-4 text-xs font-mono-num">
-                      <div className="flex items-center gap-1.5 text-[#343B43]">
-                        <Calendar className="w-3.5 h-3.5 text-[#78A99B]" />
+                      <div className="flex items-center gap-1.5 text-[#25243A]">
+                        <Calendar className="w-3.5 h-3.5 text-[#0D9488]" />
                         <span>{m.proposed_date || m.preferred_date}</span>
                       </div>
-                      <div className="text-[#64748B] mt-0.5">{m.method}</div>
+                      <div className="text-[#787596] mt-0.5">{m.method}</div>
                     </td>
                     <td className="py-3.5 px-4">
                       <StatusLabel status={m.status} />
@@ -161,7 +161,7 @@ export function MeetingsPanel({
                           <>
                             <button
                               onClick={() => handleQuickStatus(m.id, 'Accepted')}
-                              className="px-2.5 py-1 text-xs font-medium bg-[#334B67] text-white rounded-md hover:bg-[#293D54]"
+                              className="px-3 py-1.5 text-xs font-semibold bg-[#3730A3] text-white rounded-lg hover:bg-[#312E81]"
                             >
                               Accept
                             </button>
@@ -171,7 +171,7 @@ export function MeetingsPanel({
                                 setActionType('Proposed Alternative');
                                 setProposedDate(m.preferred_date);
                               }}
-                              className="px-2.5 py-1 text-xs font-medium border border-[#CBD5E1] text-[#334B67] rounded-md hover:bg-[#F6F8F7]"
+                              className="px-3 py-1.5 text-xs font-semibold border border-[#D3CFE6] text-[#3730A3] rounded-lg hover:bg-[#EEF2FF]"
                             >
                               Propose Time
                             </button>
@@ -180,7 +180,7 @@ export function MeetingsPanel({
                                 setActionMeeting(m);
                                 setActionType('Declined');
                               }}
-                              className="px-2.5 py-1 text-xs font-medium border border-[#CBD5E1] text-[#8E3530] rounded-md hover:bg-[#FEF2F2]"
+                              className="px-3 py-1.5 text-xs font-semibold border border-[#FECDD3] text-[#BE123C] rounded-lg hover:bg-[#FFF1F2]"
                             >
                               Decline
                             </button>
@@ -188,12 +188,12 @@ export function MeetingsPanel({
                         ) : m.status === 'Accepted' && user.role !== 'employee' ? (
                           <button
                             onClick={() => handleQuickStatus(m.id, 'Completed')}
-                            className="px-2.5 py-1 text-xs font-medium border border-[#CBD5E1] text-[#285447] rounded-md"
+                            className="px-3 py-1.5 text-xs font-semibold border border-[#BBF7D0] bg-[#F0FDF4] text-[#15803D] rounded-lg hover:bg-[#DCFCE7]"
                           >
                             Mark Completed
                           </button>
                         ) : (
-                          <span className="text-xs text-[#94A3B8]">—</span>
+                          <span className="text-xs text-[#787596]">—</span>
                         )}
                       </div>
                     </td>
@@ -209,11 +209,11 @@ export function MeetingsPanel({
         <form onSubmit={handleCreate} className="space-y-4">
           {user.role === 'employee' ? (
             <div>
-              <label className="block text-xs font-medium mb-1">Request Meeting With</label>
+              <label className="block text-xs font-semibold text-[#25243A] mb-1">Request Meeting With</label>
               <select
                 value={form.targetRole}
                 onChange={(e) => setForm({ ...form, targetRole: e.target.value })}
-                className="w-full px-3 py-2 border border-[#CBD5E1] rounded-lg text-sm"
+                className="w-full px-3.5 py-2.5 border border-[#D3CFE6] rounded-xl text-sm"
               >
                 <option value="hr">HR People Relations</option>
                 <option value="counsellor">Workplace Counsellor</option>
@@ -221,12 +221,12 @@ export function MeetingsPanel({
             </div>
           ) : (
             <div>
-              <label className="block text-xs font-medium mb-1">Select Employee</label>
+              <label className="block text-xs font-semibold text-[#25243A] mb-1">Select Employee</label>
               <select
                 required
                 value={form.targetUserId}
                 onChange={(e) => setForm({ ...form, targetUserId: e.target.value })}
-                className="w-full px-3 py-2 border border-[#CBD5E1] rounded-lg text-sm"
+                className="w-full px-3.5 py-2.5 border border-[#D3CFE6] rounded-xl text-sm"
               >
                 <option value="">Choose employee...</option>
                 {employeesForStaff.map((emp) => (
@@ -239,42 +239,42 @@ export function MeetingsPanel({
           )}
 
           <div>
-            <label className="block text-xs font-medium mb-1">Meeting Subject *</label>
+            <label className="block text-xs font-semibold text-[#25243A] mb-1">Meeting Subject *</label>
             <input
               required
               value={form.title}
               onChange={(e) => setForm({ ...form, title: e.target.value })}
               placeholder="e.g. Case Check-in or Support Consultation"
-              className="w-full px-3 py-2 border border-[#CBD5E1] rounded-lg text-sm"
+              className="w-full px-3.5 py-2.5 border border-[#D3CFE6] rounded-xl text-sm"
             />
           </div>
           <div>
-            <label className="block text-xs font-medium mb-1">Purpose *</label>
+            <label className="block text-xs font-semibold text-[#25243A] mb-1">Purpose *</label>
             <textarea
               required
               rows={3}
               value={form.purpose}
               onChange={(e) => setForm({ ...form, purpose: e.target.value })}
-              className="w-full px-3 py-2 border border-[#CBD5E1] rounded-lg text-sm"
+              className="w-full px-3.5 py-2.5 border border-[#D3CFE6] rounded-xl text-sm"
             />
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-medium mb-1">Preferred Date &amp; Time *</label>
+              <label className="block text-xs font-semibold text-[#25243A] mb-1">Preferred Date &amp; Time *</label>
               <input
                 required
                 value={form.preferredDate}
                 onChange={(e) => setForm({ ...form, preferredDate: e.target.value })}
                 placeholder="YYYY-MM-DD HH:MM"
-                className="w-full px-3 py-2 border border-[#CBD5E1] rounded-lg text-sm font-mono-num"
+                className="w-full px-3.5 py-2.5 border border-[#D3CFE6] rounded-xl text-sm font-mono-num"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium mb-1">Method</label>
+              <label className="block text-xs font-semibold text-[#25243A] mb-1">Method</label>
               <select
                 value={form.method}
                 onChange={(e) => setForm({ ...form, method: e.target.value as 'Video Call' | 'In-Person' | 'Phone' })}
-                className="w-full px-3 py-2 border border-[#CBD5E1] rounded-lg text-sm"
+                className="w-full px-3.5 py-2.5 border border-[#D3CFE6] rounded-xl text-sm"
               >
                 <option value="Video Call">Video Call</option>
                 <option value="In-Person">In-Person</option>
@@ -283,10 +283,10 @@ export function MeetingsPanel({
             </div>
           </div>
           <div className="flex justify-end gap-2">
-            <button type="button" onClick={() => setCreateOpen(false)} className="px-4 py-2 text-sm border border-[#CBD5E1] rounded-lg">
+            <button type="button" onClick={() => setCreateOpen(false)} className="px-4 py-2 text-sm font-medium border border-[#D3CFE6] text-[#3730A3] rounded-xl hover:bg-[#F8F7FC]">
               Cancel
             </button>
-            <button type="submit" className="px-4 py-2 text-sm bg-[#334B67] text-white font-medium rounded-lg">
+            <button type="submit" className="px-5 py-2 text-sm bg-gradient-to-r from-[#3730A3] to-[#4338CA] text-white font-semibold rounded-xl hover:from-[#312E81] hover:to-[#3730A3]">
               Submit Request
             </button>
           </div>
@@ -302,17 +302,17 @@ export function MeetingsPanel({
         <form onSubmit={handleActionSubmit} className="space-y-4">
           {actionType === 'Proposed Alternative' && (
             <div>
-              <label className="block text-xs font-medium mb-1">Proposed Date &amp; Time *</label>
+              <label className="block text-xs font-semibold text-[#25243A] mb-1">Proposed Date &amp; Time *</label>
               <input
                 required
                 value={proposedDate}
                 onChange={(e) => setProposedDate(e.target.value)}
-                className="w-full px-3 py-2 border border-[#CBD5E1] rounded-lg text-sm font-mono-num"
+                className="w-full px-3.5 py-2.5 border border-[#D3CFE6] rounded-xl text-sm font-mono-num"
               />
             </div>
           )}
           <div>
-            <label className="block text-xs font-medium mb-1">
+            <label className="block text-xs font-semibold text-[#25243A] mb-1">
               {actionType === 'Declined' ? 'Explanation (Required) *' : 'Note (Optional)'}
             </label>
             <textarea
@@ -321,14 +321,14 @@ export function MeetingsPanel({
               rows={3}
               value={responseNote}
               onChange={(e) => setResponseNote(e.target.value)}
-              className="w-full px-3 py-2 border border-[#CBD5E1] rounded-lg text-sm"
+              className="w-full px-3.5 py-2.5 border border-[#D3CFE6] rounded-xl text-sm"
             />
           </div>
           <div className="flex justify-end gap-2">
-            <button type="button" onClick={() => setActionMeeting(null)} className="px-4 py-2 text-sm border border-[#CBD5E1] rounded-lg">
+            <button type="button" onClick={() => setActionMeeting(null)} className="px-4 py-2 text-sm font-medium border border-[#D3CFE6] text-[#3730A3] rounded-xl hover:bg-[#F8F7FC]">
               Cancel
             </button>
-            <button type="submit" className="px-4 py-2 text-sm bg-[#334B67] text-white font-medium rounded-lg">
+            <button type="submit" className="px-5 py-2 text-sm bg-gradient-to-r from-[#3730A3] to-[#4338CA] text-white font-semibold rounded-xl hover:from-[#312E81] hover:to-[#3730A3]">
               Send Response
             </button>
           </div>

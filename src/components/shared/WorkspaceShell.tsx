@@ -367,64 +367,66 @@ export function WorkspaceShell({
   const isAtHome = !settingsOpen && !subViewKey && activeTab === homeTabId;
 
   return (
-    <div className="min-h-screen flex bg-[#F6F8F7] text-[#343B43]">
+    <div className="min-h-screen flex bg-[#F8F7FC] text-[#25243A]">
       {/* Mobile overlay */}
       {sidebarOpen && (
-        <div onClick={() => setSidebarOpen(false)} className="fixed inset-0 bg-black/30 z-40 lg:hidden" />
+        <div onClick={() => setSidebarOpen(false)} className="fixed inset-0 bg-[#25243A]/40 backdrop-blur-[1px] z-40 lg:hidden" />
       )}
 
       {/* Sidebar */}
       <aside
-        className={`fixed lg:static inset-y-0 left-0 z-50 w-64 bg-white border-r border-[#E2E8E5] flex flex-col transition-transform duration-200 ${
+        className={`fixed lg:static inset-y-0 left-0 z-50 w-64 bg-white border-r border-[#E5E3F1] flex flex-col transition-transform duration-200 shadow-sm lg:shadow-none ${
           sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
         }`}
       >
-        <div className="h-16 px-5 border-b border-[#E2E8E5] flex items-center justify-between">
-          <div>
-            <div className="text-lg font-bold text-[#334B67] font-display tracking-tight">MINDHAVEN</div>
-            <div className="text-[11px] text-[#52606D] truncate max-w-[180px]">{user.organisationName}</div>
+        <div className="h-16 px-5 border-b border-[#E5E3F1] flex items-center justify-between bg-gradient-to-r from-[#EEF2FF]/60 to-white">
+          <div className="min-w-0">
+            <div className="text-lg font-extrabold font-display tracking-tight bg-gradient-to-r from-[#3730A3] to-[#0D9488] bg-clip-text text-transparent">
+              MINDHAVEN
+            </div>
+            <div className="text-[11px] font-medium text-[#565472] truncate max-w-[180px]">{user.organisationName}</div>
           </div>
-          <button onClick={() => setSidebarOpen(false)} className="lg:hidden p-1 text-[#52606D]">
+          <button onClick={() => setSidebarOpen(false)} aria-label="Close sidebar" className="lg:hidden p-1.5 rounded-lg text-[#565472] hover:bg-[#F8F7FC]">
             <X className="w-5 h-5" />
           </button>
         </div>
 
         <nav className="flex-1 p-3 space-y-1 overflow-y-auto">
-          <div className="px-3 py-2 text-[11px] font-semibold text-[#78A99B]">{roleLabels[user.role]}</div>
+          <div className="px-3 py-2 text-[11px] font-semibold tracking-wide text-[#0F766E]">{roleLabels[user.role]}</div>
           {tabs.map((t) => {
             const active = !settingsOpen && t.id === activeTab;
             return (
               <button
                 key={t.id}
                 onClick={() => handleSelectSidebarTab(t.id)}
-                className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors text-left ${
+                className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all text-left ${
                   active
-                    ? 'bg-[#334B67] text-white'
-                    : 'text-[#343B43] hover:bg-[#F6F8F7] hover:text-[#334B67]'
+                    ? 'bg-gradient-to-r from-[#3730A3] to-[#4338CA] text-white shadow-sm shadow-[#3730A3]/20'
+                    : 'text-[#25243A] hover:bg-[#EEF2FF]/70 hover:text-[#3730A3]'
                 }`}
               >
-                <t.icon className="w-4 h-4 shrink-0" />
+                <t.icon className={`w-4 h-4 shrink-0 ${active ? 'text-white' : 'text-[#565472]'}`} />
                 <span className="truncate">{t.label}</span>
               </button>
             );
           })}
         </nav>
 
-        <div className="p-4 border-t border-[#E2E8E5] space-y-2">
+        <div className="p-4 border-t border-[#E5E3F1] bg-[#F8F7FC]/60 space-y-2.5">
           <div className="text-xs">
-            <div className="font-semibold text-[#334B67] truncate">{user.fullName}</div>
-            <div className="text-[#52606D] truncate">{user.email}</div>
+            <div className="font-semibold text-[#25243A] truncate">{user.fullName}</div>
+            <div className="text-[#565472] truncate">{user.email}</div>
           </div>
-          <div className="flex items-center gap-2 pt-1">
+          <div className="flex items-center gap-2 pt-0.5">
             <button
               onClick={() => {
                 setSettingsOpen(true);
                 setSidebarOpen(false);
               }}
-              className={`flex-1 inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 text-xs font-medium border rounded-lg whitespace-nowrap transition-colors ${
+              className={`flex-1 inline-flex items-center justify-center gap-1.5 px-2.5 py-2 text-xs font-semibold border rounded-xl whitespace-nowrap transition-all ${
                 settingsOpen
-                  ? 'border-[#334B67] bg-[#334B67] text-white'
-                  : 'border-[#CBD5E1] hover:bg-[#F6F8F7] text-[#334B67]'
+                  ? 'border-[#3730A3] bg-[#3730A3] text-white shadow-sm'
+                  : 'border-[#D3CFE6] bg-white hover:bg-[#EEF2FF] text-[#3730A3]'
               }`}
             >
               <Settings className="w-3.5 h-3.5" />
@@ -432,7 +434,7 @@ export function WorkspaceShell({
             </button>
             <button
               onClick={onLogout}
-              className="flex-1 inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 text-xs font-medium border border-[#CBD5E1] text-[#8E3530] rounded-lg hover:bg-[#FEF2F2] whitespace-nowrap"
+              className="flex-1 inline-flex items-center justify-center gap-1.5 px-2.5 py-2 text-xs font-semibold border border-[#FECDD3] bg-white text-[#BE123C] rounded-xl hover:bg-[#FFF1F2] whitespace-nowrap transition-all"
             >
               <LogOut className="w-3.5 h-3.5" />
               <span>Sign Out</span>
@@ -443,12 +445,12 @@ export function WorkspaceShell({
 
       {/* Main Content */}
       <div className="flex-1 flex flex-col min-w-0">
-        <header className="h-16 bg-white border-b border-[#E2E8E5] px-3 sm:px-6 flex items-center justify-between gap-2 sm:gap-4 sticky top-0 z-30">
+        <header className="h-16 bg-white/95 backdrop-blur border-b border-[#E5E3F1] px-3 sm:px-6 flex items-center justify-between gap-2 sm:gap-4 sticky top-0 z-30">
           <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <button
               onClick={() => setSidebarOpen(true)}
               aria-label="Open menu"
-              className="lg:hidden p-2 rounded-lg border border-[#E2E8E5] text-[#334B67] shrink-0"
+              className="lg:hidden p-2 rounded-xl border border-[#D3CFE6] bg-[#F8F7FC] text-[#3730A3] hover:bg-[#EEF2FF] shrink-0"
             >
               <Menu className="w-4 h-4" />
             </button>
@@ -461,14 +463,14 @@ export function WorkspaceShell({
                   onClick={handleBack}
                   aria-label={backTooltip}
                   title={backTooltip}
-                  className="inline-flex items-center justify-center gap-1.5 h-9 px-2.5 sm:px-3 rounded-lg border border-[#CBD5E1] bg-[#F6F8F7] text-[#334B67] text-xs font-semibold hover:bg-[#E2E8E5]/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#334B67] transition-colors whitespace-nowrap shrink-0"
+                  className="inline-flex items-center justify-center gap-1.5 h-9 px-2.5 sm:px-3 rounded-xl border border-[#D3CFE6] bg-[#F8F7FC] text-[#3730A3] text-xs font-semibold hover:bg-[#EEF2FF] hover:border-[#3730A3]/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3730A3] transition-all whitespace-nowrap shrink-0"
                 >
                   <ArrowLeft className="w-4 h-4 shrink-0" />
                   <span>Back</span>
                 </button>
                 <span
                   role="tooltip"
-                  className="pointer-events-none opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity duration-150 absolute left-0 top-full mt-2 px-2.5 py-1 rounded-md bg-[#334B67] text-white text-[11px] font-medium shadow-md whitespace-nowrap z-50"
+                  className="pointer-events-none opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity duration-150 absolute left-0 top-full mt-2 px-2.5 py-1 rounded-lg bg-[#25243A] text-white text-[11px] font-medium shadow-lg whitespace-nowrap z-50"
                 >
                   {backTooltip}
                 </span>
@@ -480,10 +482,10 @@ export function WorkspaceShell({
                   onClick={handleHome}
                   aria-label={homeTooltip}
                   title={homeTooltip}
-                  className={`inline-flex items-center justify-center gap-1.5 h-9 px-2.5 sm:px-3 rounded-lg border text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#334B67] transition-colors whitespace-nowrap shrink-0 ${
+                  className={`inline-flex items-center justify-center gap-1.5 h-9 px-2.5 sm:px-3 rounded-xl border text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3730A3] transition-all whitespace-nowrap shrink-0 ${
                     isAtHome
-                      ? 'border-[#78A99B] bg-[#78A99B]/15 text-[#334B67]'
-                      : 'border-[#CBD5E1] bg-[#F6F8F7] text-[#334B67] hover:bg-[#E2E8E5]/70'
+                      ? 'border-[#0D9488]/40 bg-[#F0FDFA] text-[#0F766E]'
+                      : 'border-[#D3CFE6] bg-[#F8F7FC] text-[#3730A3] hover:bg-[#EEF2FF] hover:border-[#3730A3]/40'
                   }`}
                 >
                   <Home className="w-4 h-4 shrink-0" />
@@ -491,25 +493,25 @@ export function WorkspaceShell({
                 </button>
                 <span
                   role="tooltip"
-                  className="pointer-events-none opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity duration-150 absolute left-0 top-full mt-2 px-2.5 py-1 rounded-md bg-[#334B67] text-white text-[11px] font-medium shadow-md whitespace-nowrap z-50"
+                  className="pointer-events-none opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity duration-150 absolute left-0 top-full mt-2 px-2.5 py-1 rounded-lg bg-[#25243A] text-white text-[11px] font-medium shadow-lg whitespace-nowrap z-50"
                 >
                   {homeTooltip}
                 </span>
               </div>
             </div>
 
-            <div className="h-5 w-px bg-[#E2E8E5] hidden md:block shrink-0" aria-hidden="true" />
+            <div className="h-5 w-px bg-[#E5E3F1] hidden md:block shrink-0" aria-hidden="true" />
 
-            <div className="hidden md:flex items-center text-sm text-[#52606D] truncate min-w-0">
-              <span className="font-semibold text-[#334B67] truncate">{roleLabels[user.role]}</span>
-              <span className="mx-2 text-[#CBD5E1]">/</span>
+            <div className="hidden md:flex items-center text-sm text-[#565472] truncate min-w-0">
+              <span className="font-semibold text-[#3730A3] truncate">{roleLabels[user.role]}</span>
+              <span className="mx-2 text-[#D3CFE6]">/</span>
               <span className="truncate">
                 {settingsOpen ? 'Account & Security Settings' : tabs.find((t) => t.id === activeTab)?.label || 'Overview'}
               </span>
               {!settingsOpen && subViewLabel && (
                 <>
-                  <span className="mx-2 text-[#CBD5E1]">/</span>
-                  <span className="text-[#334B67] font-medium truncate">{subViewLabel}</span>
+                  <span className="mx-2 text-[#D3CFE6]">/</span>
+                  <span className="text-[#0F766E] font-semibold truncate">{subViewLabel}</span>
                 </>
               )}
             </div>
@@ -517,7 +519,7 @@ export function WorkspaceShell({
 
           <div className="flex items-center gap-2 sm:gap-3 shrink-0 relative">
             {user.isDemoOrg && (
-              <span className="hidden sm:inline-block px-2.5 py-1 text-xs font-mono-num font-semibold bg-[#F6F8F7] border border-[#78A99B] text-[#285447] rounded-md whitespace-nowrap">
+              <span className="hidden sm:inline-block px-2.5 py-1 text-xs font-mono-num font-semibold bg-[#F0FDFA] border border-[#0D9488]/30 text-[#0F766E] rounded-lg whitespace-nowrap">
                 DEMO MODE
               </span>
             )}
@@ -528,48 +530,48 @@ export function WorkspaceShell({
                 loadNotifications();
               }}
               aria-label="Notifications"
-              className="relative p-2 rounded-lg border border-[#E2E8E5] hover:bg-[#F6F8F7] text-[#334B67]"
+              className="relative p-2 rounded-xl border border-[#D3CFE6] bg-[#F8F7FC] hover:bg-[#EEF2FF] text-[#3730A3] transition-colors"
             >
               <Bell className="w-4 h-4" />
               {unreadCount > 0 && (
-                <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 bg-[#334B67] text-white text-[10px] font-mono-num font-bold rounded-full flex items-center justify-center">
+                <span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 bg-[#F97360] text-white text-[10px] font-mono-num font-bold rounded-full flex items-center justify-center shadow-sm">
                   {unreadCount}
                 </span>
               )}
             </button>
 
             {notifOpen && (
-              <div className="absolute right-0 top-12 w-80 sm:w-96 bg-white border border-[#E2E8E5] rounded-xl shadow-xl z-50 overflow-hidden">
-                <div className="px-4 py-3 border-b border-[#E2E8E5] flex items-center justify-between">
-                  <span className="text-sm font-semibold text-[#334B67]">Notifications</span>
+              <div className="absolute right-0 top-12 w-80 sm:w-96 bg-white border border-[#E5E3F1] rounded-2xl shadow-2xl shadow-[#3730A3]/10 z-50 overflow-hidden">
+                <div className="px-4 py-3 border-b border-[#E5E3F1] bg-[#F8F7FC] flex items-center justify-between">
+                  <span className="text-sm font-bold text-[#3730A3]">Notifications</span>
                   {unreadCount > 0 && (
                     <button
                       onClick={handleMarkAllRead}
-                      className="inline-flex items-center gap-1 text-xs text-[#334B67] hover:underline"
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-[#0F766E] hover:underline"
                     >
                       <CheckCheck className="w-3.5 h-3.5" />
                       <span>Mark all read</span>
                     </button>
                   )}
                 </div>
-                <div className="max-h-80 overflow-y-auto divide-y divide-[#E2E8E5]">
+                <div className="max-h-80 overflow-y-auto divide-y divide-[#E5E3F1]">
                   {notifications.length === 0 ? (
-                    <div className="p-6 text-center text-xs text-[#52606D]">No notifications yet.</div>
+                    <div className="p-6 text-center text-xs text-[#565472]">No notifications yet.</div>
                   ) : (
                     notifications.map((n) => (
                       <button
                         key={n.id}
                         onClick={() => handleMarkRead(n)}
-                        className={`w-full text-left px-4 py-3 hover:bg-[#F6F8F7] transition-colors ${
-                          n.is_read === 0 ? 'bg-[#F6F8F7]/80' : 'bg-white'
+                        className={`w-full text-left px-4 py-3 hover:bg-[#F8F7FC] transition-colors ${
+                          n.is_read === 0 ? 'bg-[#EEF2FF]/60' : 'bg-white'
                         }`}
                       >
                         <div className="flex items-center justify-between gap-2">
-                          <span className="text-xs font-semibold text-[#334B67]">{n.title}</span>
-                          {n.is_read === 0 && <span className="text-[10px] font-semibold text-[#78A99B]">Unread</span>}
+                          <span className="text-xs font-semibold text-[#3730A3]">{n.title}</span>
+                          {n.is_read === 0 && <span className="text-[10px] font-semibold text-[#0F766E]">Unread</span>}
                         </div>
-                        <p className="text-xs text-[#52606D] mt-1 line-clamp-2">{n.message}</p>
-                        <div className="text-[11px] font-mono-num text-[#94A3B8] mt-1">{n.created_at}</div>
+                        <p className="text-xs text-[#565472] mt-1 line-clamp-2">{n.message}</p>
+                        <div className="text-[11px] font-mono-num text-[#787596] mt-1">{n.created_at}</div>
                       </button>
                     ))
                   )}
@@ -583,69 +585,72 @@ export function WorkspaceShell({
           {settingsOpen ? (
             <div className="max-w-2xl space-y-6">
               <div>
-                <h1 className="text-2xl font-bold text-[#334B67]">Account &amp; Security Settings</h1>
-                <p className="text-sm text-[#52606D] mt-0.5">
+                <h1 className="text-2xl font-bold text-[#3730A3]">Account &amp; Security Settings</h1>
+                <p className="text-sm text-[#565472] mt-0.5">
                   Review your workspace profile and update your account password.
                 </p>
               </div>
 
-              <div className="bg-white border border-[#E2E8E5] rounded-xl p-6 grid sm:grid-cols-2 gap-4 text-sm">
+              <div className="bg-white border border-[#E5E3F1] rounded-2xl p-6 grid sm:grid-cols-2 gap-4 text-sm shadow-[0_2px_12px_rgba(37,36,58,0.03)]">
                 <div>
-                  <div className="text-xs text-[#64748B]">Full Name</div>
-                  <div className="font-semibold text-[#334B67] mt-0.5">{user.fullName}</div>
+                  <div className="text-xs text-[#787596]">Full Name</div>
+                  <div className="font-semibold text-[#25243A] mt-0.5">{user.fullName}</div>
                 </div>
                 <div>
-                  <div className="text-xs text-[#64748B]">Work Email</div>
-                  <div className="font-medium text-[#343B43] mt-0.5">{user.email}</div>
+                  <div className="text-xs text-[#787596]">Work Email</div>
+                  <div className="font-medium text-[#25243A] mt-0.5">{user.email}</div>
                 </div>
                 <div>
-                  <div className="text-xs text-[#64748B]">Organisation</div>
-                  <div className="font-medium text-[#343B43] mt-0.5">
+                  <div className="text-xs text-[#787596]">Organisation</div>
+                  <div className="font-medium text-[#25243A] mt-0.5">
                     {user.organisationName} ({user.orgCode})
                   </div>
                 </div>
                 <div>
-                  <div className="text-xs text-[#64748B]">Assigned Role</div>
-                  <div className="font-medium text-[#78A99B] uppercase mt-0.5">{user.role}</div>
+                  <div className="text-xs text-[#787596]">Assigned Role</div>
+                  <div className="font-semibold text-[#0F766E] uppercase mt-0.5">{user.role}</div>
                 </div>
               </div>
 
-              <div className="bg-white border border-[#E2E8E5] rounded-xl p-6 space-y-4">
+              <div className="bg-white border border-[#E5E3F1] rounded-2xl p-6 space-y-4 shadow-[0_2px_12px_rgba(37,36,58,0.03)]">
                 <div className="flex items-center gap-2">
-                  <KeyRound className="w-4 h-4 text-[#334B67]" />
-                  <h2 className="text-base font-semibold text-[#334B67]">Change Account Password</h2>
+                  <KeyRound className="w-4 h-4 text-[#3730A3]" />
+                  <h2 className="text-base font-semibold text-[#3730A3]">Change Account Password</h2>
                 </div>
                 <form onSubmit={handleChangePassword} className="space-y-4">
                   <div>
-                    <label className="block text-xs font-medium mb-1">Current Password</label>
+                    <label className="block text-xs font-semibold text-[#25243A] mb-1">Current Password</label>
                     <input
                       type="password"
                       required
                       value={currentPassword}
                       onChange={(e) => setCurrentPassword(e.target.value)}
-                      className="w-full px-3 py-2 border border-[#CBD5E1] rounded-lg text-sm"
+                      className="w-full px-3.5 py-2.5 border border-[#D3CFE6] rounded-xl text-sm"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-medium mb-1">New Password (min 8 characters)</label>
+                    <label className="block text-xs font-semibold text-[#25243A] mb-1">New Password (min 8 characters)</label>
                     <input
                       type="password"
                       required
                       minLength={8}
                       value={newPassword}
                       onChange={(e) => setNewPassword(e.target.value)}
-                      className="w-full px-3 py-2 border border-[#CBD5E1] rounded-lg text-sm"
+                      className="w-full px-3.5 py-2.5 border border-[#D3CFE6] rounded-xl text-sm"
                     />
                   </div>
                   <div className="flex items-center justify-end gap-2 pt-2">
                     <button
                       type="button"
                       onClick={handleBack}
-                      className="px-4 py-2 text-sm border border-[#CBD5E1] text-[#334B67] rounded-lg hover:bg-[#F6F8F7]"
+                      className="px-4 py-2 text-sm font-medium border border-[#D3CFE6] text-[#3730A3] rounded-xl hover:bg-[#F8F7FC]"
                     >
                       Back
                     </button>
-                    <button type="submit" className="px-4 py-2 text-sm bg-[#334B67] text-white font-medium rounded-lg hover:bg-[#293D54]">
+                    <button
+                      type="submit"
+                      className="px-5 py-2 text-sm bg-gradient-to-r from-[#3730A3] to-[#4338CA] text-white font-semibold rounded-xl hover:from-[#312E81] hover:to-[#3730A3] shadow-sm"
+                    >
                       Update Password
                     </button>
                   </div>

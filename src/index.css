@@ -2,20 +2,27 @@
 
 @layer base {
   :root {
-    --mh-primary: #334B67;
-    --mh-secondary: #78A99B;
-    --mh-bg: #F6F8F7;
+    --mh-primary: #3730A3;
+    --mh-primary-hover: #312E81;
+    --mh-secondary: #0D9488;
+    --mh-secondary-dark: #0F766E;
+    --mh-accent: #F97360;
+    --mh-bg: #F8F7FC;
     --mh-card: #FFFFFF;
-    --mh-highlight: #A8BDA8;
-    --mh-text: #343B43;
-    --mh-warning: #D9AD64;
+    --mh-border: #E5E3F1;
+    --mh-input-border: #D3CFE6;
+    --mh-text: #25243A;
+    --mh-text-muted: #565472;
+    --mh-success: #16A34A;
+    --mh-warning: #F59E0B;
+    --mh-danger: #E11D48;
   }
 
   html {
     scroll-behavior: smooth;
     font-family: 'DM Sans', system-ui, -apple-system, sans-serif;
-    background-color: #F6F8F7;
-    color: #343B43;
+    background-color: #F8F7FC;
+    color: #25243A;
   }
 
   h1, h2, h3, h4, .font-display {
@@ -26,8 +33,54 @@
     font-family: 'JetBrains Mono', monospace;
     font-variant-numeric: tabular-nums;
   }
+
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    transition-property: color, background-color, border-color, box-shadow, transform, opacity;
+    transition-duration: 180ms;
+    transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: none;
+    border-color: #3730A3;
+    box-shadow: 0 0 0 3px rgba(55, 48, 163, 0.14);
+  }
+
+  input[type="checkbox"],
+  input[type="radio"] {
+    accent-color: #3730A3;
+  }
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+.mh-card {
+  background-color: #FFFFFF;
+  border: 1px solid #E5E3F1;
+  box-shadow: 0 1px 3px rgba(37, 36, 58, 0.04), 0 8px 24px -12px rgba(55, 48, 163, 0.08);
+}
+
+.mh-hero-gradient {
+  background: radial-gradient(circle at 12% 18%, rgba(55, 48, 163, 0.09) 0%, transparent 45%),
+    radial-gradient(circle at 88% 12%, rgba(13, 148, 136, 0.1) 0%, transparent 42%),
+    radial-gradient(circle at 72% 88%, rgba(249, 115, 96, 0.08) 0%, transparent 38%),
+    #F8F7FC;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

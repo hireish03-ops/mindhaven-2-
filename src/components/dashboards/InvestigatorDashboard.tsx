@@ -147,42 +147,45 @@ export function InvestigatorDashboard({
       {!selectedCase && activeTab === 'overview' && (
         <div className="space-y-6">
           <div>
-            <h1 className="text-2xl font-bold text-[#334B67]">Investigator Workspace</h1>
-            <p className="text-sm text-[#52606D] mt-0.5">
+            <h1 className="text-2xl font-bold text-[#25243A] tracking-tight">Investigator Workspace</h1>
+            <p className="text-sm text-[#565472] mt-0.5">
               Need-to-know access: You only view cases explicitly assigned to you. Reporter identities remain vaulted unless formally disclosed.
             </p>
           </div>
 
           <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
-            <KpiCard label="Assigned Cases" value={cases.length} />
-            <KpiCard label="Pending Start" value={pending} />
-            <KpiCard label="Ongoing" value={ongoing} />
-            <KpiCard label="Completed" value={completed} />
-            <KpiCard label="Active Deadlines" value={upcomingDeadlines.length} />
+            <KpiCard label="Assigned Cases" value={cases.length} tone="indigo" />
+            <KpiCard label="Pending Start" value={pending} tone="amber" />
+            <KpiCard label="Ongoing" value={ongoing} tone="teal" />
+            <KpiCard label="Completed" value={completed} tone="emerald" />
+            <KpiCard label="Active Deadlines" value={upcomingDeadlines.length} tone="coral" />
           </div>
 
-          <div className="bg-white border border-[#E2E8E5] rounded-xl p-6 space-y-4">
+          <div className="bg-white border border-[#E5E3F1] rounded-xl p-6 space-y-4 shadow-[0_1px_2px_rgba(37,36,58,0.03)]">
             <div className="flex items-center justify-between">
-              <h2 className="text-base font-semibold text-[#334B67]">Upcoming Investigation Deadlines</h2>
-              <button onClick={() => setActiveTab('investigations')} className="text-xs font-medium text-[#334B67] hover:underline">
+              <h2 className="text-base font-semibold text-[#25243A]">Upcoming Investigation Deadlines</h2>
+              <button onClick={() => setActiveTab('investigations')} className="text-xs font-semibold text-[#3730A3] hover:text-[#312E81] hover:underline cursor-pointer">
                 Open Investigation Queue
               </button>
             </div>
             {upcomingDeadlines.length === 0 ? (
-              <p className="text-sm text-[#52606D]">No active investigation deadlines.</p>
+              <p className="text-sm text-[#565472]">No active investigation deadlines.</p>
             ) : (
-              <div className="divide-y divide-[#E2E8E5]">
+              <div className="divide-y divide-[#E5E3F1]">
                 {upcomingDeadlines.map((c) => (
                   <div key={c.id} className="py-3 flex items-center justify-between gap-4">
                     <div>
-                      <div className="text-xs font-mono-num text-[#78A99B]">
+                      <div className="text-xs font-mono-num font-semibold text-[#0F766E]">
                         {c.referenceId} · Due {c.assignmentDeadline}
                       </div>
-                      <div className="text-sm font-medium text-[#343B43]">{c.title}</div>
+                      <div className="text-sm font-medium text-[#25243A]">{c.title}</div>
                     </div>
                     <div className="flex items-center gap-3 shrink-0">
                       <StatusLabel status={c.status} />
-                      <button onClick={() => openCase(c.id)} className="px-3 py-1.5 bg-[#334B67] text-white text-xs font-medium rounded-lg">
+                      <button
+                        onClick={() => openCase(c.id)}
+                        className="px-3 py-1.5 bg-[#3730A3] hover:bg-[#312E81] text-white text-xs font-semibold rounded-lg transition-colors cursor-pointer"
+                      >
                         Investigate
                       </button>
                     </div>
@@ -197,17 +200,17 @@ export function InvestigatorDashboard({
       {!selectedCase && activeTab === 'investigations' && (
         <div className="space-y-4">
           <div>
-            <h1 className="text-xl font-bold text-[#334B67]">Assigned Investigation Queue</h1>
-            <p className="text-xs text-[#52606D]">Review evidence, add confidential notes, request additional info, and submit findings to HR.</p>
+            <h1 className="text-xl font-bold text-[#25243A]">Assigned Investigation Queue</h1>
+            <p className="text-xs text-[#565472]">Review evidence, add confidential notes, request additional info, and submit findings to HR.</p>
           </div>
           {cases.length === 0 ? (
             <EmptyState title="No assigned investigations" description="Cases assigned to you by HR will appear here." />
           ) : (
-            <div className="bg-white border border-[#E2E8E5] rounded-xl overflow-hidden">
+            <div className="bg-white border border-[#E5E3F1] rounded-xl overflow-hidden shadow-[0_1px_2px_rgba(37,36,58,0.03)]">
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse text-sm">
                   <thead>
-                    <tr className="border-b border-[#E2E8E5] bg-[#F6F8F7] text-xs font-semibold text-[#52606D]">
+                    <tr className="border-b border-[#E5E3F1] bg-[#F8F7FC] text-xs font-semibold text-[#565472]">
                       <th className="py-3 px-4">Ref ID</th>
                       <th className="py-3 px-4">Case &amp; Department</th>
                       <th className="py-3 px-4">Reporter Identity</th>
@@ -216,21 +219,21 @@ export function InvestigatorDashboard({
                       <th className="py-3 px-4 text-right">Workspace</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#E2E8E5]">
+                  <tbody className="divide-y divide-[#E5E3F1]">
                     {cases.map((c) => (
-                      <tr key={c.id} className="hover:bg-[#F6F8F7]/60">
-                        <td className="py-3 px-4 font-mono-num text-xs font-semibold text-[#334B67]">{c.referenceId}</td>
+                      <tr key={c.id} className="hover:bg-[#F8F7FC] transition-colors">
+                        <td className="py-3 px-4 font-mono-num text-xs font-semibold text-[#3730A3]">{c.referenceId}</td>
                         <td className="py-3 px-4">
-                          <div className="font-medium text-[#343B43]">{c.title}</div>
-                          <div className="text-xs text-[#52606D]">{c.category} · {c.department}</div>
+                          <div className="font-medium text-[#25243A]">{c.title}</div>
+                          <div className="text-xs text-[#565472]">{c.category} · {c.department}</div>
                         </td>
-                        <td className="py-3 px-4 text-xs text-[#52606D]">{c.reporterDisplay}</td>
-                        <td className="py-3 px-4 text-xs font-mono-num">{c.assignmentDeadline || '—'}</td>
+                        <td className="py-3 px-4 text-xs text-[#565472]">{c.reporterDisplay}</td>
+                        <td className="py-3 px-4 text-xs font-mono-num text-[#565472]">{c.assignmentDeadline || '—'}</td>
                         <td className="py-3 px-4 whitespace-nowrap"><StatusLabel status={c.status} /></td>
                         <td className="py-3 px-4 text-right">
                           <button
                             onClick={() => openCase(c.id)}
-                            className="px-3 py-1.5 bg-[#334B67] text-white text-xs font-medium rounded-lg"
+                            className="px-3 py-1.5 bg-[#3730A3] hover:bg-[#312E81] text-white text-xs font-semibold rounded-lg transition-colors cursor-pointer"
                           >
                             Open Case File
                           </button>
@@ -247,27 +250,30 @@ export function InvestigatorDashboard({
 
       {/* CASE INVESTIGATION DETAIL SUBPAGE */}
       {selectedCase && (
-        <div className="bg-white border border-[#E2E8E5] rounded-xl p-6 space-y-6">
-          <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#E2E8E5]">
+        <div className="bg-white border border-[#E5E3F1] rounded-xl p-6 space-y-6 shadow-[0_1px_2px_rgba(37,36,58,0.03)]">
+          <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#E5E3F1]">
             <div>
-              <div className="text-xs font-mono-num font-semibold text-[#78A99B]">
+              <div className="text-xs font-mono-num font-semibold text-[#0F766E]">
                 INVESTIGATION FILE · {selectedCase.complaint.referenceId}
               </div>
-              <h1 className="text-xl font-bold text-[#334B67] mt-0.5">{selectedCase.complaint.title}</h1>
+              <h1 className="text-xl font-bold text-[#25243A] mt-0.5">{selectedCase.complaint.title}</h1>
             </div>
             <StatusLabel status={selectedCase.complaint.status} />
           </div>
           <div className="space-y-6">
-            <div className="space-y-2">
-              <div className="text-xs text-[#52606D]">
-                {selectedCase.complaint.category} · {selectedCase.complaint.department} · Identity: <strong>{selectedCase.complaint.reporterDisplay}</strong>
+            <div className="space-y-2.5">
+              <div className="text-xs text-[#565472]">
+                {selectedCase.complaint.category} · {selectedCase.complaint.department} · Identity:{' '}
+                <strong className="text-[#25243A]">{selectedCase.complaint.reporterDisplay}</strong>
               </div>
               {selectedCase.complaint.assignmentInstructions && (
-                <div className="p-3 bg-[#F6F8F7] border border-[#E2E8E5] rounded-lg text-xs text-[#334B67]">
+                <div className="p-3.5 bg-[#EEF2FF] border border-[#C7D2FE] rounded-lg text-xs text-[#312E81]">
                   <strong>HR Instructions:</strong> {selectedCase.complaint.assignmentInstructions}
                 </div>
               )}
-              <p className="text-sm bg-[#F6F8F7] border border-[#E2E8E5] rounded-lg p-4">{selectedCase.complaint.description}</p>
+              <p className="text-sm text-[#25243A] bg-[#F8F7FC] border border-[#E5E3F1] rounded-lg p-4 leading-relaxed">
+                {selectedCase.complaint.description}
+              </p>
             </div>
 
             {selectedCase.attachments.length > 0 && (
@@ -276,7 +282,7 @@ export function InvestigatorDashboard({
                   <button
                     key={att.id}
                     onClick={() => downloadProtectedFile(`/api/complaints/attachments/${att.id}/download`, att.file_name)}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-[#CBD5E1] rounded-lg text-xs text-[#334B67]"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-[#D3CFE6] bg-white hover:bg-[#EEF2FF] hover:border-[#3730A3] rounded-lg text-xs font-medium text-[#3730A3] transition-colors cursor-pointer"
                   >
                     <Download className="w-3.5 h-3.5" />
                     <span>{att.file_name}</span>
@@ -286,13 +292,13 @@ export function InvestigatorDashboard({
             )}
 
             {/* Update Investigation Progress */}
-            <form onSubmit={handleUpdateProgress} className="border border-[#E2E8E5] rounded-xl p-4 space-y-3">
-              <div className="text-sm font-semibold text-[#334B67]">Update Investigation Progress</div>
+            <form onSubmit={handleUpdateProgress} className="border border-[#E5E3F1] rounded-xl p-4 space-y-3">
+              <div className="text-sm font-semibold text-[#25243A]">Update Investigation Progress</div>
               <div className="grid sm:grid-cols-2 gap-3">
                 <select
                   value={progressUpdate.assignmentStatus}
                   onChange={(e) => setProgressUpdate({ ...progressUpdate, assignmentStatus: e.target.value })}
-                  className="px-3 py-2 border border-[#CBD5E1] rounded-lg text-xs"
+                  className="px-3 py-2 border border-[#D3CFE6] bg-white text-[#25243A] rounded-lg text-xs focus:outline-none focus:border-[#3730A3]"
                 >
                   <option value="In Progress">Investigation in Progress</option>
                   <option value="Evidence Requested">Request Additional Information</option>
@@ -301,27 +307,27 @@ export function InvestigatorDashboard({
                   value={progressUpdate.publicUpdate}
                   onChange={(e) => setProgressUpdate({ ...progressUpdate, publicUpdate: e.target.value })}
                   placeholder="Status message visible to employee & HR"
-                  className="px-3 py-2 border border-[#CBD5E1] rounded-lg text-xs"
+                  className="px-3 py-2 border border-[#D3CFE6] bg-white text-[#25243A] rounded-lg text-xs focus:outline-none focus:border-[#3730A3]"
                 />
               </div>
-              <button type="submit" className="px-4 py-2 bg-[#334B67] text-white text-xs font-semibold rounded-lg">
+              <button type="submit" className="px-4 py-2 bg-[#3730A3] hover:bg-[#312E81] text-white text-xs font-semibold rounded-lg transition-colors cursor-pointer">
                 Save Progress Update
               </button>
             </form>
 
             {/* Confidential Investigation Notes */}
-            <div className="border border-[#E2E8E5] rounded-xl p-4 space-y-3">
-              <div className="text-sm font-semibold text-[#334B67]">Confidential Investigation Notes (Hidden from Employee)</div>
+            <div className="border border-[#E5E3F1] rounded-xl p-4 space-y-3">
+              <div className="text-sm font-semibold text-[#25243A]">Confidential Investigation Notes (Hidden from Employee)</div>
               <div className="space-y-2 max-h-40 overflow-y-auto">
                 {selectedCase.notes.length === 0 ? (
-                  <p className="text-xs text-[#64748B]">No investigation notes recorded yet.</p>
+                  <p className="text-xs text-[#787596]">No investigation notes recorded yet.</p>
                 ) : (
                   selectedCase.notes.map((n) => (
-                    <div key={n.id} className="p-2.5 bg-[#F6F8F7] rounded-lg text-xs">
-                      <div className="font-semibold text-[#334B67]">
-                        {n.author_name} · <span className="font-mono-num font-normal text-[#64748B]">{n.created_at}</span>
+                    <div key={n.id} className="p-2.5 bg-[#F8F7FC] border border-[#E5E3F1] rounded-lg text-xs">
+                      <div className="font-semibold text-[#3730A3]">
+                        {n.author_name} · <span className="font-mono-num font-normal text-[#787596]">{n.created_at}</span>
                       </div>
-                      <p className="mt-1 text-[#343B43]">{n.note}</p>
+                      <p className="mt-1 text-[#25243A]">{n.note}</p>
                     </div>
                   ))
                 )}
@@ -332,18 +338,18 @@ export function InvestigatorDashboard({
                   value={noteInput}
                   onChange={(e) => setNoteInput(e.target.value)}
                   placeholder="Add confidential evidence or interview note..."
-                  className="flex-1 px-3 py-2 border border-[#CBD5E1] rounded-lg text-xs"
+                  className="flex-1 px-3 py-2 border border-[#D3CFE6] bg-white text-[#25243A] rounded-lg text-xs focus:outline-none focus:border-[#3730A3]"
                 />
-                <button type="submit" className="px-4 py-2 bg-[#78A99B] text-white text-xs font-semibold rounded-lg">
+                <button type="submit" className="px-4 py-2 bg-[#0D9488] hover:bg-[#0F766E] text-white text-xs font-semibold rounded-lg transition-colors cursor-pointer">
                   Add Note
                 </button>
               </form>
             </div>
 
             {/* Submit Formal Investigation Report */}
-            <form onSubmit={handleSubmitReport} className="border border-[#334B67] rounded-xl p-4 space-y-3">
-              <div className="text-sm font-semibold text-[#334B67] flex items-center gap-1.5">
-                <FileCheck2 className="w-4 h-4 text-[#78A99B]" />
+            <form onSubmit={handleSubmitReport} className="border border-[#C7D2FE] bg-[#F8F7FC]/60 rounded-xl p-5 space-y-3">
+              <div className="text-sm font-semibold text-[#3730A3] flex items-center gap-1.5">
+                <FileCheck2 className="w-4 h-4 text-[#0D9488]" />
                 <span>Submit Formal Investigation Report to HR</span>
               </div>
               <input
@@ -352,7 +358,7 @@ export function InvestigatorDashboard({
                 value={reportForm.summary}
                 onChange={(e) => setReportForm({ ...reportForm, summary: e.target.value })}
                 placeholder="Executive summary of investigation *"
-                className="w-full px-3 py-2 border border-[#CBD5E1] rounded-lg text-xs"
+                className="w-full px-3 py-2 border border-[#D3CFE6] bg-white text-[#25243A] rounded-lg text-xs focus:outline-none focus:border-[#3730A3]"
               />
               <textarea
                 required
@@ -361,7 +367,7 @@ export function InvestigatorDashboard({
                 value={reportForm.findings}
                 onChange={(e) => setReportForm({ ...reportForm, findings: e.target.value })}
                 placeholder="Detailed factual findings *"
-                className="w-full px-3 py-2 border border-[#CBD5E1] rounded-lg text-xs"
+                className="w-full px-3 py-2 border border-[#D3CFE6] bg-white text-[#25243A] rounded-lg text-xs focus:outline-none focus:border-[#3730A3]"
               />
               <input
                 required
@@ -369,7 +375,7 @@ export function InvestigatorDashboard({
                 value={reportForm.evidenceReviewed}
                 onChange={(e) => setReportForm({ ...reportForm, evidenceReviewed: e.target.value })}
                 placeholder="Evidence & interviews reviewed *"
-                className="w-full px-3 py-2 border border-[#CBD5E1] rounded-lg text-xs"
+                className="w-full px-3 py-2 border border-[#D3CFE6] bg-white text-[#25243A] rounded-lg text-xs focus:outline-none focus:border-[#3730A3]"
               />
               <textarea
                 required
@@ -378,9 +384,9 @@ export function InvestigatorDashboard({
                 value={reportForm.recommendedActions}
                 onChange={(e) => setReportForm({ ...reportForm, recommendedActions: e.target.value })}
                 placeholder="Recommended corrective actions *"
-                className="w-full px-3 py-2 border border-[#CBD5E1] rounded-lg text-xs"
+                className="w-full px-3 py-2 border border-[#D3CFE6] bg-white text-[#25243A] rounded-lg text-xs focus:outline-none focus:border-[#3730A3]"
               />
-              <button type="submit" className="px-4 py-2.5 bg-[#334B67] text-white text-xs font-semibold rounded-lg">
+              <button type="submit" className="px-4 py-2.5 bg-[#3730A3] hover:bg-[#312E81] text-white text-xs font-semibold rounded-lg shadow-xs transition-colors cursor-pointer">
                 Submit Report &amp; Recommend Action
               </button>
             </form>

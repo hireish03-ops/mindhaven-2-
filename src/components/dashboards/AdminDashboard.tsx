@@ -285,15 +285,15 @@ export function AdminDashboard({
         <div className="space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
-              <h1 className="text-2xl font-bold text-[#334B67]">Organisation Administrator Console</h1>
-              <p className="text-sm text-[#52606D] mt-0.5">
+              <h1 className="text-2xl font-bold text-[#25243A] tracking-tight">Organisation Administrator Console</h1>
+              <p className="text-sm text-[#565472] mt-0.5">
                 Governance boundary: Administrators manage accounts, limits, policies, and audit trails—and never access confidential complaints or counselling notes.
               </p>
             </div>
             {user.isDemoOrg && (
               <button
                 onClick={() => setResetConfirmOpen(true)}
-                className="inline-flex items-center gap-2 px-4 py-2 border border-[#D9AD64] bg-[#FFFBF2] text-[#9A5B13] text-xs font-semibold rounded-lg hover:bg-[#FEF3C7]"
+                className="inline-flex items-center gap-2 px-4 py-2 border border-[#FDE68A] bg-[#FFFBEB] text-[#B45309] text-xs font-semibold rounded-lg hover:bg-[#FEF3C7] transition-colors cursor-pointer"
               >
                 <RotateCcw className="w-4 h-4" />
                 <span>Reset Demo Dataset</span>
@@ -302,56 +302,56 @@ export function AdminDashboard({
           </div>
 
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            <KpiCard label="Employees" value={`${getCount('employee')} / ${orgForm.maxEmployees}`} />
-            <KpiCard label="HR Personnel" value={`${getCount('hr')} / ${orgForm.maxHr}`} />
-            <KpiCard label="Counsellors" value={`${getCount('counsellor')} / ${orgForm.maxCounsellors}`} />
-            <KpiCard label="Investigators" value={`${getCount('investigator')} / ${orgForm.maxInvestigators}`} />
+            <KpiCard label="Employees" value={`${getCount('employee')} / ${orgForm.maxEmployees}`} tone="indigo" />
+            <KpiCard label="HR Personnel" value={`${getCount('hr')} / ${orgForm.maxHr}`} tone="teal" />
+            <KpiCard label="Counsellors" value={`${getCount('counsellor')} / ${orgForm.maxCounsellors}`} tone="coral" />
+            <KpiCard label="Investigators" value={`${getCount('investigator')} / ${orgForm.maxInvestigators}`} tone="emerald" />
           </div>
 
-          <form onSubmit={saveOrgSettings} className="bg-white border border-[#E2E8E5] rounded-xl p-6 space-y-4">
-            <div className="flex items-center gap-2 text-base font-semibold text-[#334B67]">
-              <Building2 className="w-4 h-4 text-[#78A99B]" />
+          <form onSubmit={saveOrgSettings} className="bg-white border border-[#E5E3F1] rounded-xl p-6 space-y-4 shadow-[0_1px_2px_rgba(37,36,58,0.03)]">
+            <div className="flex items-center gap-2 text-base font-semibold text-[#25243A]">
+              <Building2 className="w-4 h-4 text-[#0D9488]" />
               <span>Company Profile &amp; Onboarding Limits ({String(org?.['org_code'] || '')})</span>
             </div>
             <div className="grid sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-medium mb-1">Organisation Name</label>
-                <input value={orgForm.name} onChange={(e) => setOrgForm({ ...orgForm, name: e.target.value })} className="w-full px-3 py-2 border border-[#CBD5E1] rounded-lg text-sm" />
+                <label className="block text-xs font-medium text-[#25243A] mb-1">Organisation Name</label>
+                <input value={orgForm.name} onChange={(e) => setOrgForm({ ...orgForm, name: e.target.value })} className="w-full px-3 py-2 border border-[#D3CFE6] bg-white text-[#25243A] rounded-lg text-sm focus:outline-none focus:border-[#3730A3]" />
               </div>
               <div>
-                <label className="block text-xs font-medium mb-1">Industry</label>
-                <input value={orgForm.industry} onChange={(e) => setOrgForm({ ...orgForm, industry: e.target.value })} className="w-full px-3 py-2 border border-[#CBD5E1] rounded-lg text-sm" />
+                <label className="block text-xs font-medium text-[#25243A] mb-1">Industry</label>
+                <input value={orgForm.industry} onChange={(e) => setOrgForm({ ...orgForm, industry: e.target.value })} className="w-full px-3 py-2 border border-[#D3CFE6] bg-white text-[#25243A] rounded-lg text-sm focus:outline-none focus:border-[#3730A3]" />
               </div>
               <div>
-                <label className="block text-xs font-medium mb-1">Contact Number</label>
-                <input value={orgForm.contactNumber} onChange={(e) => setOrgForm({ ...orgForm, contactNumber: e.target.value })} className="w-full px-3 py-2 border border-[#CBD5E1] rounded-lg text-sm" />
+                <label className="block text-xs font-medium text-[#25243A] mb-1">Contact Number</label>
+                <input value={orgForm.contactNumber} onChange={(e) => setOrgForm({ ...orgForm, contactNumber: e.target.value })} className="w-full px-3 py-2 border border-[#D3CFE6] bg-white text-[#25243A] rounded-lg text-sm focus:outline-none focus:border-[#3730A3]" />
               </div>
               <div>
-                <label className="block text-xs font-medium mb-1">Registration Deadline</label>
-                <input type="date" value={orgForm.registrationDeadline} onChange={(e) => setOrgForm({ ...orgForm, registrationDeadline: e.target.value })} className="w-full px-3 py-2 border border-[#CBD5E1] rounded-lg text-sm font-mono-num" />
+                <label className="block text-xs font-medium text-[#25243A] mb-1">Registration Deadline</label>
+                <input type="date" value={orgForm.registrationDeadline} onChange={(e) => setOrgForm({ ...orgForm, registrationDeadline: e.target.value })} className="w-full px-3 py-2 border border-[#D3CFE6] bg-white text-[#25243A] rounded-lg text-sm font-mono-num focus:outline-none focus:border-[#3730A3]" />
               </div>
               <div className="sm:col-span-2">
-                <label className="block text-xs font-medium mb-1">Address</label>
-                <input value={orgForm.address} onChange={(e) => setOrgForm({ ...orgForm, address: e.target.value })} className="w-full px-3 py-2 border border-[#CBD5E1] rounded-lg text-sm" />
+                <label className="block text-xs font-medium text-[#25243A] mb-1">Address</label>
+                <input value={orgForm.address} onChange={(e) => setOrgForm({ ...orgForm, address: e.target.value })} className="w-full px-3 py-2 border border-[#D3CFE6] bg-white text-[#25243A] rounded-lg text-sm focus:outline-none focus:border-[#3730A3]" />
               </div>
               <div>
-                <label className="block text-xs font-medium mb-1">Max Employees</label>
-                <input type="number" min={1} value={orgForm.maxEmployees} onChange={(e) => setOrgForm({ ...orgForm, maxEmployees: e.target.value })} className="w-full px-3 py-2 border border-[#CBD5E1] rounded-lg text-sm font-mono-num" />
+                <label className="block text-xs font-medium text-[#25243A] mb-1">Max Employees</label>
+                <input type="number" min={1} value={orgForm.maxEmployees} onChange={(e) => setOrgForm({ ...orgForm, maxEmployees: e.target.value })} className="w-full px-3 py-2 border border-[#D3CFE6] bg-white text-[#25243A] rounded-lg text-sm font-mono-num focus:outline-none focus:border-[#3730A3]" />
               </div>
               <div>
-                <label className="block text-xs font-medium mb-1">Max HR</label>
-                <input type="number" min={1} value={orgForm.maxHr} onChange={(e) => setOrgForm({ ...orgForm, maxHr: e.target.value })} className="w-full px-3 py-2 border border-[#CBD5E1] rounded-lg text-sm font-mono-num" />
+                <label className="block text-xs font-medium text-[#25243A] mb-1">Max HR</label>
+                <input type="number" min={1} value={orgForm.maxHr} onChange={(e) => setOrgForm({ ...orgForm, maxHr: e.target.value })} className="w-full px-3 py-2 border border-[#D3CFE6] bg-white text-[#25243A] rounded-lg text-sm font-mono-num focus:outline-none focus:border-[#3730A3]" />
               </div>
               <div>
-                <label className="block text-xs font-medium mb-1">Max Counsellors</label>
-                <input type="number" min={1} value={orgForm.maxCounsellors} onChange={(e) => setOrgForm({ ...orgForm, maxCounsellors: e.target.value })} className="w-full px-3 py-2 border border-[#CBD5E1] rounded-lg text-sm font-mono-num" />
+                <label className="block text-xs font-medium text-[#25243A] mb-1">Max Counsellors</label>
+                <input type="number" min={1} value={orgForm.maxCounsellors} onChange={(e) => setOrgForm({ ...orgForm, maxCounsellors: e.target.value })} className="w-full px-3 py-2 border border-[#D3CFE6] bg-white text-[#25243A] rounded-lg text-sm font-mono-num focus:outline-none focus:border-[#3730A3]" />
               </div>
               <div>
-                <label className="block text-xs font-medium mb-1">Max Investigators</label>
-                <input type="number" min={1} value={orgForm.maxInvestigators} onChange={(e) => setOrgForm({ ...orgForm, maxInvestigators: e.target.value })} className="w-full px-3 py-2 border border-[#CBD5E1] rounded-lg text-sm font-mono-num" />
+                <label className="block text-xs font-medium text-[#25243A] mb-1">Max Investigators</label>
+                <input type="number" min={1} value={orgForm.maxInvestigators} onChange={(e) => setOrgForm({ ...orgForm, maxInvestigators: e.target.value })} className="w-full px-3 py-2 border border-[#D3CFE6] bg-white text-[#25243A] rounded-lg text-sm font-mono-num focus:outline-none focus:border-[#3730A3]" />
               </div>
             </div>
-            <button type="submit" className="px-5 py-2.5 bg-[#334B67] text-white text-sm font-medium rounded-lg">
+            <button type="submit" className="px-5 py-2.5 bg-[#3730A3] hover:bg-[#312E81] text-white text-sm font-semibold rounded-lg shadow-xs transition-colors cursor-pointer">
               Save Organisation Settings
             </button>
           </form>
@@ -363,26 +363,30 @@ export function AdminDashboard({
         <div className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h1 className="text-xl font-bold text-[#334B67]">User Accounts ({filteredUsers.length})</h1>
-              <p className="text-xs text-[#52606D]">Activate, deactivate, or directly provision role accounts within authorised seat limits.</p>
+              <h1 className="text-xl font-bold text-[#25243A]">User Accounts ({filteredUsers.length})</h1>
+              <p className="text-xs text-[#565472]">Activate, deactivate, or directly provision role accounts within authorised seat limits.</p>
             </div>
             <button
               onClick={() => setUserModal(true)}
-              className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#334B67] text-white text-sm font-medium rounded-lg"
+              className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#3730A3] hover:bg-[#312E81] text-white text-sm font-semibold rounded-lg shadow-xs transition-colors cursor-pointer"
             >
               <UserPlus className="w-4 h-4" />
               <span>Create Account</span>
             </button>
           </div>
 
-          <div className="bg-white border border-[#E2E8E5] rounded-xl p-4 flex flex-wrap gap-3">
+          <div className="bg-white border border-[#E5E3F1] rounded-xl p-4 flex flex-wrap gap-3 shadow-[0_1px_2px_rgba(37,36,58,0.03)]">
             <input
               value={userSearch}
               onChange={(e) => setUserSearch(e.target.value)}
               placeholder="Search name, email, or department..."
-              className="flex-1 min-w-[200px] px-3 py-2 border border-[#CBD5E1] rounded-lg text-xs"
+              className="flex-1 min-w-[200px] px-3 py-2 border border-[#D3CFE6] bg-white text-[#25243A] rounded-lg text-xs focus:outline-none focus:border-[#3730A3]"
             />
-            <select value={roleFilter} onChange={(e) => setRoleFilter(e.target.value)} className="px-3 py-2 border border-[#CBD5E1] rounded-lg text-xs">
+            <select
+              value={roleFilter}
+              onChange={(e) => setRoleFilter(e.target.value)}
+              className="px-3 py-2 border border-[#D3CFE6] bg-white text-[#25243A] rounded-lg text-xs focus:outline-none focus:border-[#3730A3]"
+            >
               <option value="">All Roles</option>
               <option value="employee">Employee</option>
               <option value="hr">HR</option>
@@ -392,10 +396,10 @@ export function AdminDashboard({
             </select>
           </div>
 
-          <div className="bg-white border border-[#E2E8E5] rounded-xl overflow-hidden">
+          <div className="bg-white border border-[#E5E3F1] rounded-xl overflow-hidden shadow-[0_1px_2px_rgba(37,36,58,0.03)]">
             <div className="overflow-x-auto max-h-[520px]">
               <table className="w-full text-left border-collapse text-sm">
-                <thead className="sticky top-0 bg-[#F6F8F7] border-b border-[#E2E8E5] text-xs font-semibold text-[#52606D]">
+                <thead className="sticky top-0 bg-[#F8F7FC] border-b border-[#E5E3F1] text-xs font-semibold text-[#565472]">
                   <tr>
                     <th className="py-3 px-4">Name &amp; Code</th>
                     <th className="py-3 px-4">Email</th>
@@ -405,22 +409,22 @@ export function AdminDashboard({
                     <th className="py-3 px-4 text-right">Action</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#E2E8E5]">
+                <tbody className="divide-y divide-[#E5E3F1]">
                   {filteredUsers.slice(0, 60).map((u) => (
-                    <tr key={u.id}>
+                    <tr key={u.id} className="hover:bg-[#F8F7FC] transition-colors">
                       <td className="py-2.5 px-4">
-                        <div className="font-medium text-[#343B43]">{u.full_name}</div>
-                        <div className="text-[11px] font-mono-num text-[#64748B]">{u.employee_code}</div>
+                        <div className="font-medium text-[#25243A]">{u.full_name}</div>
+                        <div className="text-[11px] font-mono-num text-[#787596]">{u.employee_code}</div>
                       </td>
-                      <td className="py-2.5 px-4 text-xs text-[#52606D]">{u.email}</td>
-                      <td className="py-2.5 px-4 text-xs uppercase font-mono-num text-[#334B67]">{u.role}</td>
-                      <td className="py-2.5 px-4 text-xs text-[#52606D]">{u.department}</td>
+                      <td className="py-2.5 px-4 text-xs text-[#565472]">{u.email}</td>
+                      <td className="py-2.5 px-4 text-xs uppercase font-mono-num font-semibold text-[#3730A3]">{u.role}</td>
+                      <td className="py-2.5 px-4 text-xs text-[#565472]">{u.department}</td>
                       <td className="py-2.5 px-4"><StatusLabel status={u.is_active === 1 ? 'Active' : 'Deactivated'} /></td>
                       <td className="py-2.5 px-4 text-right">
                         {u.id !== user.id && (
                           <button
                             onClick={() => toggleUserStatus(u)}
-                            className="px-2.5 py-1 text-xs border border-[#CBD5E1] rounded-md hover:bg-[#F6F8F7]"
+                            className="px-2.5 py-1 text-xs font-medium border border-[#D3CFE6] text-[#25243A] rounded-md hover:bg-[#EEF2FF] hover:border-[#3730A3] hover:text-[#3730A3] transition-colors cursor-pointer"
                           >
                             {u.is_active === 1 ? 'Deactivate' : 'Activate'}
                           </button>
@@ -438,16 +442,16 @@ export function AdminDashboard({
       {/* ONBOARDING INVITATIONS */}
       {activeTab === 'invitations' && (
         <div className="grid lg:grid-cols-12 gap-6">
-          <div className="lg:col-span-4 bg-white border border-[#E2E8E5] rounded-xl p-6 space-y-4">
-            <h2 className="text-base font-bold text-[#334B67]">Generate Onboarding Invitation</h2>
+          <div className="lg:col-span-4 bg-white border border-[#E5E3F1] rounded-xl p-6 space-y-4 shadow-[0_1px_2px_rgba(37,36,58,0.03)]">
+            <h2 className="text-base font-bold text-[#25243A]">Generate Onboarding Invitation</h2>
             <form onSubmit={createInvitation} className="space-y-3">
               <div>
-                <label className="block text-xs font-medium mb-1">Invitee Email *</label>
-                <input type="email" required value={invForm.email} onChange={(e) => setInvForm({ ...invForm, email: e.target.value })} className="w-full px-3 py-2 border border-[#CBD5E1] rounded-lg text-sm" />
+                <label className="block text-xs font-medium text-[#25243A] mb-1">Invitee Email *</label>
+                <input type="email" required value={invForm.email} onChange={(e) => setInvForm({ ...invForm, email: e.target.value })} className="w-full px-3 py-2 border border-[#D3CFE6] bg-white text-[#25243A] rounded-lg text-sm focus:outline-none focus:border-[#3730A3]" />
               </div>
               <div>
-                <label className="block text-xs font-medium mb-1">Assigned Role</label>
-                <select value={invForm.role} onChange={(e) => setInvForm({ ...invForm, role: e.target.value })} className="w-full px-3 py-2 border border-[#CBD5E1] rounded-lg text-sm">
+                <label className="block text-xs font-medium text-[#25243A] mb-1">Assigned Role</label>
+                <select value={invForm.role} onChange={(e) => setInvForm({ ...invForm, role: e.target.value })} className="w-full px-3 py-2 border border-[#D3CFE6] bg-white text-[#25243A] rounded-lg text-sm focus:outline-none focus:border-[#3730A3]">
                   <option value="employee">Employee</option>
                   <option value="hr">HR Personnel</option>
                   <option value="counsellor">Counsellor</option>
@@ -455,24 +459,24 @@ export function AdminDashboard({
                 </select>
               </div>
               <div>
-                <label className="block text-xs font-medium mb-1">Department</label>
-                <input required value={invForm.department} onChange={(e) => setInvForm({ ...invForm, department: e.target.value })} className="w-full px-3 py-2 border border-[#CBD5E1] rounded-lg text-sm" />
+                <label className="block text-xs font-medium text-[#25243A] mb-1">Department</label>
+                <input required value={invForm.department} onChange={(e) => setInvForm({ ...invForm, department: e.target.value })} className="w-full px-3 py-2 border border-[#D3CFE6] bg-white text-[#25243A] rounded-lg text-sm focus:outline-none focus:border-[#3730A3]" />
               </div>
               <div>
-                <label className="block text-xs font-medium mb-1">Expiry Date</label>
-                <input type="date" required value={invForm.expiresAt} onChange={(e) => setInvForm({ ...invForm, expiresAt: e.target.value })} className="w-full px-3 py-2 border border-[#CBD5E1] rounded-lg text-sm font-mono-num" />
+                <label className="block text-xs font-medium text-[#25243A] mb-1">Expiry Date</label>
+                <input type="date" required value={invForm.expiresAt} onChange={(e) => setInvForm({ ...invForm, expiresAt: e.target.value })} className="w-full px-3 py-2 border border-[#D3CFE6] bg-white text-[#25243A] rounded-lg text-sm font-mono-num focus:outline-none focus:border-[#3730A3]" />
               </div>
-              <button type="submit" className="w-full py-2.5 bg-[#334B67] text-white text-sm font-semibold rounded-lg">
+              <button type="submit" className="w-full py-2.5 bg-[#3730A3] hover:bg-[#312E81] text-white text-sm font-semibold rounded-lg shadow-xs transition-colors cursor-pointer">
                 Issue Invitation Token
               </button>
             </form>
           </div>
 
-          <div className="lg:col-span-8 bg-white border border-[#E2E8E5] rounded-xl overflow-hidden">
-            <div className="px-5 py-4 border-b border-[#E2E8E5] text-sm font-semibold text-[#334B67]">Issued Invitations</div>
+          <div className="lg:col-span-8 bg-white border border-[#E5E3F1] rounded-xl overflow-hidden shadow-[0_1px_2px_rgba(37,36,58,0.03)]">
+            <div className="px-5 py-4 border-b border-[#E5E3F1] text-sm font-semibold text-[#25243A]">Issued Invitations</div>
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse text-sm">
-                <thead className="bg-[#F6F8F7] border-b border-[#E2E8E5] text-xs font-semibold text-[#52606D]">
+                <thead className="bg-[#F8F7FC] border-b border-[#E5E3F1] text-xs font-semibold text-[#565472]">
                   <tr>
                     <th className="py-3 px-4">Token</th>
                     <th className="py-3 px-4">Email &amp; Dept</th>
@@ -482,20 +486,20 @@ export function AdminDashboard({
                     <th className="py-3 px-4 text-right">Action</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#E2E8E5]">
+                <tbody className="divide-y divide-[#E5E3F1]">
                   {invitations.map((inv) => (
-                    <tr key={inv.id}>
-                      <td className="py-3 px-4 font-mono-num text-xs font-semibold text-[#334B67]">{inv.token}</td>
+                    <tr key={inv.id} className="hover:bg-[#F8F7FC] transition-colors">
+                      <td className="py-3 px-4 font-mono-num text-xs font-semibold text-[#3730A3]">{inv.token}</td>
                       <td className="py-3 px-4 text-xs">
-                        <div>{inv.email}</div>
-                        <div className="text-[#64748B]">{inv.department}</div>
+                        <div className="text-[#25243A] font-medium">{inv.email}</div>
+                        <div className="text-[#787596]">{inv.department}</div>
                       </td>
-                      <td className="py-3 px-4 text-xs uppercase font-mono-num">{inv.role}</td>
-                      <td className="py-3 px-4 text-xs font-mono-num">{inv.expires_at}</td>
+                      <td className="py-3 px-4 text-xs uppercase font-mono-num text-[#565472]">{inv.role}</td>
+                      <td className="py-3 px-4 text-xs font-mono-num text-[#565472]">{inv.expires_at}</td>
                       <td className="py-3 px-4"><StatusLabel status={inv.status} /></td>
                       <td className="py-3 px-4 text-right">
                         {inv.status === 'pending' && (
-                          <button onClick={() => revokeInvite(inv.id)} className="text-xs text-[#8E3530] hover:underline">
+                          <button onClick={() => revokeInvite(inv.id)} className="text-xs font-semibold text-[#BE123C] hover:underline cursor-pointer">
                             Revoke
                           </button>
                         )}
@@ -512,26 +516,26 @@ export function AdminDashboard({
       {/* POLICY DOCUMENTS */}
       {activeTab === 'documents' && (
         <div className="grid lg:grid-cols-12 gap-6">
-          <div className="lg:col-span-4 bg-white border border-[#E2E8E5] rounded-xl p-6 space-y-4">
-            <h2 className="text-base font-bold text-[#334B67]">Upload Policy Document</h2>
+          <div className="lg:col-span-4 bg-white border border-[#E5E3F1] rounded-xl p-6 space-y-4 shadow-[0_1px_2px_rgba(37,36,58,0.03)]">
+            <h2 className="text-base font-bold text-[#25243A]">Upload Policy Document</h2>
             <form onSubmit={uploadDocument} className="space-y-3">
               <div>
-                <label className="block text-xs font-medium mb-1">Policy Title *</label>
-                <input required value={docForm.title} onChange={(e) => setDocForm({ ...docForm, title: e.target.value })} className="w-full px-3 py-2 border border-[#CBD5E1] rounded-lg text-sm" />
+                <label className="block text-xs font-medium text-[#25243A] mb-1">Policy Title *</label>
+                <input required value={docForm.title} onChange={(e) => setDocForm({ ...docForm, title: e.target.value })} className="w-full px-3 py-2 border border-[#D3CFE6] bg-white text-[#25243A] rounded-lg text-sm focus:outline-none focus:border-[#3730A3]" />
               </div>
               <div>
-                <label className="block text-xs font-medium mb-1">Category</label>
-                <input required value={docForm.category} onChange={(e) => setDocForm({ ...docForm, category: e.target.value })} className="w-full px-3 py-2 border border-[#CBD5E1] rounded-lg text-sm" />
+                <label className="block text-xs font-medium text-[#25243A] mb-1">Category</label>
+                <input required value={docForm.category} onChange={(e) => setDocForm({ ...docForm, category: e.target.value })} className="w-full px-3 py-2 border border-[#D3CFE6] bg-white text-[#25243A] rounded-lg text-sm focus:outline-none focus:border-[#3730A3]" />
               </div>
               <div>
-                <label className="block text-xs font-medium mb-1">Summary</label>
-                <textarea rows={3} value={docForm.description} onChange={(e) => setDocForm({ ...docForm, description: e.target.value })} className="w-full px-3 py-2 border border-[#CBD5E1] rounded-lg text-sm" />
+                <label className="block text-xs font-medium text-[#25243A] mb-1">Summary</label>
+                <textarea rows={3} value={docForm.description} onChange={(e) => setDocForm({ ...docForm, description: e.target.value })} className="w-full px-3 py-2 border border-[#D3CFE6] bg-white text-[#25243A] rounded-lg text-sm focus:outline-none focus:border-[#3730A3]" />
               </div>
               <div>
-                <label className="block text-xs font-medium mb-1">Document File (PDF or DOCX) *</label>
-                <input type="file" accept=".pdf,.docx" required onChange={(e) => setDocFile(e.target.files?.[0] || null)} className="text-xs" />
+                <label className="block text-xs font-medium text-[#25243A] mb-1">Document File (PDF or DOCX) *</label>
+                <input type="file" accept=".pdf,.docx" required onChange={(e) => setDocFile(e.target.files?.[0] || null)} className="text-xs text-[#565472]" />
               </div>
-              <button type="submit" className="w-full py-2.5 bg-[#334B67] text-white text-sm font-semibold rounded-lg">
+              <button type="submit" className="w-full py-2.5 bg-[#3730A3] hover:bg-[#312E81] text-white text-sm font-semibold rounded-lg shadow-xs transition-colors cursor-pointer">
                 Publish Document
               </button>
             </form>
@@ -539,23 +543,23 @@ export function AdminDashboard({
 
           <div className="lg:col-span-8 space-y-3">
             {documents.map((d) => (
-              <div key={d.id} className="bg-white border border-[#E2E8E5] rounded-xl p-5 flex items-center justify-between gap-4">
+              <div key={d.id} className="bg-white border border-[#E5E3F1] rounded-xl p-5 flex items-center justify-between gap-4 shadow-[0_1px_2px_rgba(37,36,58,0.03)]">
                 <div>
-                  <div className="text-xs font-semibold text-[#78A99B]">{d.category}</div>
-                  <div className="text-sm font-bold text-[#334B67]">{d.title}</div>
-                  <div className="text-xs text-[#52606D] mt-0.5">{d.description}</div>
+                  <div className="text-xs font-semibold text-[#0F766E]">{d.category}</div>
+                  <div className="text-sm font-bold text-[#25243A]">{d.title}</div>
+                  <div className="text-xs text-[#565472] mt-0.5">{d.description}</div>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
                   <button
                     onClick={() => downloadProtectedFile(`/api/documents/${d.id}/download`, d.file_name)}
-                    className="p-2 border border-[#CBD5E1] rounded-lg text-[#334B67]"
+                    className="p-2 border border-[#D3CFE6] rounded-lg text-[#3730A3] hover:bg-[#EEF2FF] hover:border-[#3730A3] transition-colors cursor-pointer"
                     title="Download"
                   >
                     <Download className="w-4 h-4" />
                   </button>
                   <button
                     onClick={() => deleteDocument(d.id)}
-                    className="p-2 border border-[#CBD5E1] rounded-lg text-[#8E3530]"
+                    className="p-2 border border-[#D3CFE6] rounded-lg text-[#BE123C] hover:bg-[#FFF1F2] hover:border-[#FECDD3] transition-colors cursor-pointer"
                     title="Remove"
                   >
                     <Trash2 className="w-4 h-4" />
@@ -569,14 +573,14 @@ export function AdminDashboard({
 
       {/* AUDIT LOGS */}
       {activeTab === 'audit' && (
-        <div className="bg-white border border-[#E2E8E5] rounded-xl overflow-hidden">
-          <div className="px-5 py-4 border-b border-[#E2E8E5] flex items-center justify-between">
-            <h2 className="text-base font-semibold text-[#334B67]">Organisational Security &amp; Governance Audit Log</h2>
-            <span className="text-xs font-mono-num text-[#64748B]">Latest {auditLogs.length} events</span>
+        <div className="bg-white border border-[#E5E3F1] rounded-xl overflow-hidden shadow-[0_1px_2px_rgba(37,36,58,0.03)]">
+          <div className="px-5 py-4 border-b border-[#E5E3F1] flex items-center justify-between">
+            <h2 className="text-base font-semibold text-[#25243A]">Organisational Security &amp; Governance Audit Log</h2>
+            <span className="text-xs font-mono-num text-[#787596]">Latest {auditLogs.length} events</span>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
-              <thead className="bg-[#F6F8F7] border-b border-[#E2E8E5] text-[#52606D]">
+              <thead className="bg-[#F8F7FC] border-b border-[#E5E3F1] text-[#565472]">
                 <tr>
                   <th className="py-3 px-4">Timestamp</th>
                   <th className="py-3 px-4">Actor Role</th>
@@ -585,16 +589,16 @@ export function AdminDashboard({
                   <th className="py-3 px-4">Details</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E2E8E5]">
+              <tbody className="divide-y divide-[#E5E3F1]">
                 {auditLogs.map((log) => (
-                  <tr key={log.id}>
-                    <td className="py-2.5 px-4 font-mono-num text-[#64748B] whitespace-nowrap">{log.created_at}</td>
-                    <td className="py-2.5 px-4 uppercase font-mono-num text-[#334B67]">{log.actor_role}</td>
-                    <td className="py-2.5 px-4 font-mono-num font-semibold text-[#343B43]">{log.action}</td>
-                    <td className="py-2.5 px-4 font-mono-num text-[#52606D]">
+                  <tr key={log.id} className="hover:bg-[#F8F7FC] transition-colors">
+                    <td className="py-2.5 px-4 font-mono-num text-[#787596] whitespace-nowrap">{log.created_at}</td>
+                    <td className="py-2.5 px-4 uppercase font-mono-num font-semibold text-[#3730A3]">{log.actor_role}</td>
+                    <td className="py-2.5 px-4 font-mono-num font-semibold text-[#25243A]">{log.action}</td>
+                    <td className="py-2.5 px-4 font-mono-num text-[#565472]">
                       {log.resource_type}#{log.resource_id}
                     </td>
-                    <td className="py-2.5 px-4 text-[#343B43]">{log.details}</td>
+                    <td className="py-2.5 px-4 text-[#25243A]">{log.details}</td>
                   </tr>
                 ))}
               </tbody>
@@ -605,31 +609,31 @@ export function AdminDashboard({
 
       <Modal open={userModal} title="Create Direct Account" onClose={() => setUserModal(false)} maxWidth="max-w-md">
         <form onSubmit={createDirectUser} className="space-y-3">
-          <input required placeholder="Full Name" value={newUser.fullName} onChange={(e) => setNewUser({ ...newUser, fullName: e.target.value })} className="w-full px-3 py-2 border border-[#CBD5E1] rounded-lg text-sm" />
-          <input type="email" required placeholder="Work Email" value={newUser.email} onChange={(e) => setNewUser({ ...newUser, email: e.target.value })} className="w-full px-3 py-2 border border-[#CBD5E1] rounded-lg text-sm" />
-          <select value={newUser.role} onChange={(e) => setNewUser({ ...newUser, role: e.target.value })} className="w-full px-3 py-2 border border-[#CBD5E1] rounded-lg text-sm">
+          <input required placeholder="Full Name" value={newUser.fullName} onChange={(e) => setNewUser({ ...newUser, fullName: e.target.value })} className="w-full px-3 py-2 border border-[#D3CFE6] bg-white text-[#25243A] rounded-lg text-sm focus:outline-none focus:border-[#3730A3]" />
+          <input type="email" required placeholder="Work Email" value={newUser.email} onChange={(e) => setNewUser({ ...newUser, email: e.target.value })} className="w-full px-3 py-2 border border-[#D3CFE6] bg-white text-[#25243A] rounded-lg text-sm focus:outline-none focus:border-[#3730A3]" />
+          <select value={newUser.role} onChange={(e) => setNewUser({ ...newUser, role: e.target.value })} className="w-full px-3 py-2 border border-[#D3CFE6] bg-white text-[#25243A] rounded-lg text-sm focus:outline-none focus:border-[#3730A3]">
             <option value="employee">Employee</option>
             <option value="hr">HR Personnel</option>
             <option value="counsellor">Counsellor</option>
             <option value="investigator">Investigator</option>
           </select>
-          <input required placeholder="Department" value={newUser.department} onChange={(e) => setNewUser({ ...newUser, department: e.target.value })} className="w-full px-3 py-2 border border-[#CBD5E1] rounded-lg text-sm" />
-          <input type="password" required minLength={8} placeholder="Temporary Password (min 8 chars)" value={newUser.password} onChange={(e) => setNewUser({ ...newUser, password: e.target.value })} className="w-full px-3 py-2 border border-[#CBD5E1] rounded-lg text-sm" />
+          <input required placeholder="Department" value={newUser.department} onChange={(e) => setNewUser({ ...newUser, department: e.target.value })} className="w-full px-3 py-2 border border-[#D3CFE6] bg-white text-[#25243A] rounded-lg text-sm focus:outline-none focus:border-[#3730A3]" />
+          <input type="password" required minLength={8} placeholder="Temporary Password (min 8 chars)" value={newUser.password} onChange={(e) => setNewUser({ ...newUser, password: e.target.value })} className="w-full px-3 py-2 border border-[#D3CFE6] bg-white text-[#25243A] rounded-lg text-sm focus:outline-none focus:border-[#3730A3]" />
           <div className="flex justify-end gap-2 pt-2">
-            <button type="button" onClick={() => setUserModal(false)} className="px-4 py-2 text-sm border border-[#CBD5E1] rounded-lg">Cancel</button>
-            <button type="submit" className="px-4 py-2 text-sm bg-[#334B67] text-white font-medium rounded-lg">Provision User</button>
+            <button type="button" onClick={() => setUserModal(false)} className="px-4 py-2 text-sm font-medium border border-[#D3CFE6] text-[#25243A] rounded-lg hover:bg-[#F8F7FC] cursor-pointer">Cancel</button>
+            <button type="submit" className="px-4 py-2 text-sm bg-[#3730A3] hover:bg-[#312E81] text-white font-semibold rounded-lg transition-colors cursor-pointer">Provision User</button>
           </div>
         </form>
       </Modal>
 
       <Modal open={resetConfirmOpen} title="Reset Demonstration Dataset" onClose={() => setResetConfirmOpen(false)} maxWidth="max-w-md">
         <div className="space-y-4">
-          <p className="text-sm text-[#52606D]">
-            This restores <strong>MINDHAVEN Technologies Pvt. Ltd.</strong> back to its original 120 employees, 15 interconnected complaints, 6 counselling requests, and demo baseline. Other registered organisations are completely unaffected.
+          <p className="text-sm text-[#565472]">
+            This restores <strong className="text-[#25243A]">MINDHAVEN Technologies Pvt. Ltd.</strong> back to its original 120 employees, 15 interconnected complaints, 6 counselling requests, and demo baseline. Other registered organisations are completely unaffected.
           </p>
           <div className="flex justify-end gap-2">
-            <button onClick={() => setResetConfirmOpen(false)} className="px-4 py-2 text-sm border border-[#CBD5E1] rounded-lg">Cancel</button>
-            <button onClick={handleDemoReset} className="px-4 py-2 text-sm bg-[#9A5B13] text-white font-semibold rounded-lg">Confirm Reset</button>
+            <button onClick={() => setResetConfirmOpen(false)} className="px-4 py-2 text-sm font-medium border border-[#D3CFE6] text-[#25243A] rounded-lg hover:bg-[#F8F7FC] cursor-pointer">Cancel</button>
+            <button onClick={handleDemoReset} className="px-4 py-2 text-sm bg-[#D97706] hover:bg-[#B45309] text-white font-semibold rounded-lg transition-colors cursor-pointer">Confirm Reset</button>
           </div>
         </div>
       </Modal>
